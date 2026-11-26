@@ -78,7 +78,8 @@
             font-size:14px;
             color:#777;
         }
-        /* 放大弹窗 */
+
+        /* ===== 放大弹窗 ===== */
         .lightbox {
             display:none;
             position:fixed;
@@ -88,24 +89,101 @@
             height:100%;
             background:rgba(0,0,0,0.85);
             z-index:999;
-            align-items:center;
+            align-items:flex-start;
             justify-content:center;
+            overflow-y:auto;
+            padding:40px 15px;
         }
         .lightbox.active {
             display:flex;
         }
-        .lightbox img {
-            max-width:90%;
-            max-height:90%;
+        .lb-wrap {
+            max-width: 700px;
+            width: 100%;
+            color: #fff;
+            text-align: center;
+        }
+        .lb-wrap img {
+            width:100%;
+            max-height:70vh;
+            object-fit:contain;
+            border-radius:10px;
+            display:block;
         }
         .close-btn {
-            position:absolute;
+            position:fixed;
             top:20px;
             right:30px;
             color:white;
             font-size:36px;
             cursor:pointer;
+            z-index:1000;
         }
+
+        /* ===== 新增功能：Mood Tag 情绪标记 ===== */
+        .section-title{
+            margin:22px 0 10px;
+            font-size:18px;
+            color:#fff;
+            text-align:left;
+        }
+        .mood-buttons{
+            display:flex;
+            gap:8px;
+            flex-wrap:wrap;
+            justify-content:flex-start;
+        }
+        .mood-btn{
+            padding:8px 14px;
+            border:none;
+            border-radius:20px;
+            cursor:pointer;
+            color:#fff;
+            font-size:14px;
+        }
+        .mood-calm{background:#488ca8}
+        .mood-excited{background:#c95848}
+        .mood-nostalgic{background:#825ea0}
+        .mood-wonder{background:#379968}
+        .mood-heatbar{
+            height:14px;
+            width:100%;
+            background:#2a2a2a;
+            border-radius:7px;
+            margin:12px 0;
+            display:flex;
+            overflow:hidden;
+        }
+        .heat-unit{height:100%}
+
+        /* ===== 新增功能：Memory Echo 限时消散留言 ===== */
+        .echo-area{margin-top:20px;text-align:left}
+        #echo-input{
+            width:100%;
+            padding:10px 12px;
+            border-radius:8px;
+            border:none;
+            margin-bottom:8px;
+            font-size:14px;
+        }
+        #echo-send{
+            padding:8px 16px;
+            border:none;
+            border-radius:8px;
+            background:#77aaff;
+            color:#fff;
+            cursor:pointer;
+        }
+        .echo-item{
+            padding:8px 10px;
+            margin:6px 0;
+            border-left:3px #77aaff solid;
+            background:rgba(255,255,255,0.08);
+            opacity:0.85;
+            transition:opacity 1s;
+            font-size:14px;
+        }
+        .echo-fade{opacity:0.15}
     </style>
 </head>
 <body>
@@ -138,7 +216,7 @@
         <!-- 图片2 -->
         <div class="photo-card" onclick="openLightbox(this.querySelector('img').src)">
             <img src="minsk2.jpg" alt="Landmark photo of Minsk | Фото достопримечательности Минска">
-<div class="card-text">
+            <div class="card-text">
                 <h3>Minsk Landmark / Достопримечательность Минска</h3>
                 <p>Famous attraction | Знаменитое место</p>
             </div>
@@ -161,14 +239,38 @@
         </div>
     </div>
 
-    <!-- 放大弹窗 -->
+    <!-- 放大弹窗（内含情绪标记 + 回声留言） -->
     <div class="lightbox" id="lightbox">
         <span class="close-btn" onclick="closeLightbox()">×</span>
-        <img id="lightbox-img" src="" alt="Enlarged photo">
+        <div class="lb-wrap">
+            <img id="lightbox-img" src="" alt="Enlarged photo">
+
+            <!-- 功能1：Mood Tag 情绪快照标记 -->
+            <h3 class="section-title">Mark your mood for this photo</h3>
+            <div class="mood-buttons">
+                <button class="mood-btn mood-calm" data-mood="calm">Calm</button>
+                <button class="mood-btn mood-excited" data-mood="excited">Excited</button>
+                <button class="mood-btn mood-nostalgic" data-mood="nostalgic">Nostalgic</button>
+                <button class="mood-btn mood-wonder" data-mood="wonder">Wonder</button>
+            </div>
+            <div class="mood-heatbar" id="heatBar"></div>
+
+            <!-- 功能2：Memory Echo 限时淡隐留言 -->
+            <h3 class="section-title">Memory Echo (messages fade away)</h3>
+            <div class="echo-area">
+                <input type="text" id="echo-input" placeholder="Leave a short echo...">
+                <button id="echo-send" onclick="addEcho()">Send Echo</button>
+                <div id="echoList"></div>
+            </div>
+        </div>
     </div>
 
-    <!-- 1. 自己写的JS计数器 -->
+    <!-- 1. 自己写的JS计数器 + 灯箱 + 两个新功能逻辑 -->
     <script>
+        // 当前打开的图片（用于按图片分别保存情绪和留言）
+        let currentImg = "";
+
+        // ---------- 访问计数器（self-written JS counter） ----------
         function initMyCounter(){
             let count = localStorage.getItem("visitCount");
             if(count === null){
@@ -180,12 +282,72 @@
         }
         initMyCounter();
 
+        // ---------- 灯箱打开 / 关闭 ----------
         function openLightbox(src) {
+            currentImg = src;
             document.getElementById('lightbox-img').src = src;
             document.getElementById('lightbox').classList.add('active');
+            loadMood();
+            loadEcho();
         }
         function closeLightbox() {
             document.getElementById('lightbox').classList.remove('active');
+        }
+
+        // ---------- 功能1：Mood Tag 情绪标记 + 情绪热力条 ----------
+        function moodKey(){ return "mood_" + currentImg; }
+        function saveMood(type){
+            let moodData = JSON.parse(localStorage.getItem(moodKey()) || '{"calm":0,"excited":0,"nostalgic":0,"wonder":0}');
+            moodData[type]++;
+            localStorage.setItem(moodKey(), JSON.stringify(moodData));
+            loadMood();
+        }
+        function loadMood(){
+            let moodData = JSON.parse(localStorage.getItem(moodKey()) || '{"calm":0,"excited":0,"nostalgic":0,"wonder":0}');
+            const total = Object.values(moodData).reduce((a,b)=>a+b, 1);
+            const bar = document.getElementById('heatBar');
+            bar.innerHTML = '';
+            const colorMap = {calm:'#488ca8', excited:'#c95848', nostalgic:'#825ea0', wonder:'#379968'};
+            for(let key in moodData){
+                const div = document.createElement('div');
+                div.className = 'heat-unit';
+                div.style.width = (moodData[key]/total*100) + '%';
+                div.style.background = colorMap[key];
+                bar.appendChild(div);
+            }
+        }
+        document.querySelectorAll('.mood-btn').forEach(btn=>{
+            btn.onclick = ()=> saveMood(btn.dataset.mood);
+        });
+
+        // ---------- 功能2：Memory Echo 限时消散留言 ----------
+        const ECHO_EXPIRE = 4 * 60 * 60 * 1000; // 4小时后自动消失
+        function echoKey(){ return "echo_" + currentImg; }
+        function addEcho(){
+            const inp = document.getElementById('echo-input');
+            const text = inp.value.trim();
+            if(!text) return;
+            let echoes = JSON.parse(localStorage.getItem(echoKey()) || '[]');
+            echoes.push({ msg: text, time: Date.now() });
+            localStorage.setItem(echoKey(), JSON.stringify(echoes));
+            inp.value = '';
+            loadEcho();
+        }
+        function loadEcho(){
+            const list = document.getElementById('echoList');
+            let echoes = JSON.parse(localStorage.getItem(echoKey()) || '[]');
+            // 过滤掉已过期的留言
+            echoes = echoes.filter(item => Date.now() - item.time < ECHO_EXPIRE);
+            localStorage.setItem(echoKey(), JSON.stringify(echoes));
+            list.innerHTML = '';
+            echoes.forEach(item=>{
+                const div = document.createElement('div');
+                div.className = 'echo-item';
+                const pass = Date.now() - item.time;
+                if(pass > ECHO_EXPIRE * 0.75) div.classList.add('echo-fade'); // 临近过期先变淡
+                div.innerText = item.msg;
+                list.appendChild(div);
+            });
         }
     </script>
 
@@ -196,17 +358,14 @@
     for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
     k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})
     (window, document, "script", "https://mc.yandex.ru/metrika/tag.js", "ym");
-    // 把下面数字 99999999 替换成你自己的Yandex Metrica ID
+
     ym(114398546, "init", {
             clickmap:true,
             trackLinks:true,
             accurateTrackBounce:true
     });
     </script>
-    <noscript><div><img src="https://mc.yandex.ru/watch/99999999" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+    <noscript><div><img src="https://mc.yandex.ru/watch/114398546" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
 
-</body>
-</html>
-</script>
 </body>
 </html>
