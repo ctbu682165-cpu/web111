@@ -1,1 +1,6 @@
+# Photo Gallery for school project
+User-agent: *
+Allow: /
 
+# Sitemap (if you make sitemap later)
+# Sitemap: https://your-github-pages-url/sitemap.xml
