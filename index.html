@@ -15,8 +15,7 @@
             font-family: Arial, sans-serif;
         }
         body {
-            background-color: #121212;
-            color: #eee;
+            background-color: #f4f4f4;
             padding: 30px 15px;
         }
         header {
@@ -24,35 +23,25 @@
             margin-bottom: 40px;
         }
         h1 {
-            color: #eee;
+            color: #222;
             margin-bottom:10px;
         }
         .subtext {
-            color:#aaa;
+            color:#666;
             font-size:16px;
-        }
-        .nav-links {
-            margin-bottom:20px;
-        }
-        .nav-links a {
-            color:#c4b5fd;
-            text-decoration:none;
-            margin:0 8px;
-        }
-        .nav-links a:hover {
-            text-decoration:underline;
         }
         /* 计数器区域样式 */
         .counter-box{
-            background:#1e1e1e;
+            background:#fff;
             max-width:600px;
             margin:20px auto;
             padding:16px;
             border-radius:10px;
-            box-shadow:0 2px 10px rgba(0,0,0,0.35);
+            box-shadow:0 2px 8px #00000015;
             display:flex;
             gap:30px;
             justify-content:center;
+            flex-wrap: wrap;
         }
         .gallery-container {
             max-width: 1200px;
@@ -62,11 +51,10 @@
             gap: 24px;
         }
         .photo-card {
-            background: #1e1e1e;
-            border:1px solid #333;
+            background: #fff;
             border-radius: 10px;
             overflow: hidden;
-            box-shadow: 0 3px 10px rgba(0,0,0,0.35);
+            box-shadow: 0 3px 10px rgba(0,0,0,0.12);
             transition: transform 0.3s ease;
             cursor: pointer;
         }
@@ -85,11 +73,11 @@
         .card-text h3 {
             font-size:17px;
             margin-bottom:6px;
-            color:#eee;
+            color:#333;
         }
         .card-text p {
             font-size:14px;
-            color:#aaa;
+            color:#777;
         }
         /* 放大弹窗 */
         .lightbox {
@@ -99,7 +87,7 @@
             left:0;
             width:100%;
             height:100%;
-            background:rgba(0,0,0,0.92);
+            background:rgba(0,0,0,0.85);
             z-index:999;
             overflow-y:auto;
             padding:30px 15px;
@@ -139,24 +127,28 @@
         .heat-unit{height:100%}
 
         /* Resonance 共鸣投票样式 */
-        .
-resonance-wrap{margin-top:24px}
+        .resonance-wrap{margin-top:24px}
         .resonance-bar-bg{width:100%;height:16px;background:#2a2a2a;border-radius:8px;overflow:hidden;margin:10px 0}
         .resonance-bar-fill{height:100%;background:#ffb74d;transition:0.4s width}
         .resonance-text{color:#eee;margin-bottom:8px}
-        #resonanceBtn{padding:9px 16px;border:none;border-radius:20px;background:#ffb74d;color:#222;font-weight:bold;cursor:pointer}
+#resonanceBtn{padding:9px 16px;border:none;border-radius:20px;background:#ffb74d;color:#222;font-weight:bold;cursor:pointer}
         #resonanceBtn.voted{background:#999;cursor:not-allowed}
+        .detail-link-btn{
+            margin-top:18px;
+            padding:10px 18px;
+            background:#4285f4;
+            color:white;
+            border:none;
+            border-radius:20px;
+            cursor:pointer;
+            font-size:15px;
+        }
     </style>
 </head>
 <body>
     <header>
         <h1>Photo Gallery / Фотогалерея</h1>
         <p class="subtext">Photos of Minsk and Belarus scenery | Фото пейзажей и достопримечательностей Минска</p>
-        <div class="nav-links">
-            <a href="javascript:history.back()">← Back to previous page</a>
-            <!-- 这里改成你的真实深色网址 -->
-            <a href="https://your-site.netlify.app/index-dark.html">Link to this page</a>
-        </div>
     </header>
 
     <!-- 两个计数器展示区（作业重点） -->
@@ -173,7 +165,7 @@ resonance-wrap{margin-top:24px}
 
     <div class="gallery-container">
         <!-- 图片1 -->
-        <div class="photo-card" data-id="minsk1" onclick="openLightbox(this)">
+        <div class="photo-card" data-id="minsk1" data-title="Minsk City View / Вид Минска" data-desc="City landscape photo | Городской пейзаж" data-src="minsk1.jpg" onclick="openLightbox(this)">
             <img src="minsk1.jpg" alt="Scenery photo of Minsk city | Фото пейзажа города Минска">
             <div class="card-text">
                 <h3>Minsk City View / Вид Минска</h3>
@@ -181,7 +173,7 @@ resonance-wrap{margin-top:24px}
             </div>
         </div>
         <!-- 图片2 -->
-        <div class="photo-card" data-id="minsk2" onclick="openLightbox(this)">
+        <div class="photo-card" data-id="minsk2" data-title="Minsk Landmark / Достопримечательность Минска" data-desc="Famous attraction | Знаменитое место" data-src="minsk2.jpg" onclick="openLightbox(this)">
             <img src="minsk2.jpg" alt="Landmark photo of Minsk | Фото достопримечательности Минска">
             <div class="card-text">
                 <h3>Minsk Landmark / Достопримечательность Минска</h3>
@@ -189,15 +181,15 @@ resonance-wrap{margin-top:24px}
             </div>
         </div>
         <!-- 图片3 -->
-        <div class="photo-card" data-id="belarus1" onclick="openLightbox(this)">
+        <div class="photo-card" data-id="belarus1" data-title="Belarus Scenery / Пейзаж Беларуси" data-desc="Nature picture | Природа Беларуси" data-src="belarus1.jpg" onclick="openLightbox(this)">
             <img src="belarus1.jpg" alt="Belarus landscape photo | Фото пейзажа Беларуси">
             <div class="card-text">
-                <h3>Belarus Scenery / Пейзаж Беларуси</h3>
+            <h3>Belarus Scenery / Пейзаж Беларуси</h3>
                 <p>Nature picture | Природа Беларуси</p>
             </div>
         </div>
         <!-- 图片4 -->
-        <div class="photo-card" data-id="minsk12" onclick="openLightbox(this)">
+        <div class="photo-card" data-id="minsk12" data-title="Minsk Panorama / Панорама Минска" data-desc="High quality city shot | Качественный снимок города" data-src="minsk12.jpg" onclick="openLightbox(this)">
             <img src="minsk12.jpg" alt="High quality photo of Minsk | Высококачественное фото Минска">
             <div class="card-text">
                 <h3>Minsk Panorama / Панорама Минска</h3>
@@ -211,6 +203,7 @@ resonance-wrap{margin-top:24px}
         <span class="close-btn" onclick="closeLightbox()">×</span>
         <div class="lightbox-content">
             <img id="lightbox-img" src="" alt="Enlarged photo">
+            <p id="lightbox-title" style="color:#fff; font-size:18px;"></p>
 
             <h3 class="section-title">Mark your mood for this photo</h3>
             <div class="mood-buttons">
@@ -223,20 +216,23 @@ resonance-wrap{margin-top:24px}
 
             <!-- 新功能：Photo Resonance 共鸣投票 -->
             <div class="resonance-wrap">
-                <h3 class="section-title">Photo Resonance</h3>
+<h3 class="section-title">Photo Resonance</h3>
                 <p class="resonance-text">Does this photo resonate with you?</p>
                 <button id="resonanceBtn" onclick="voteResonance()">This resonates with me</button>
                 <div class="resonance-bar-bg">
-<div class="resonance-bar-fill" id="resonanceFill"></div>
+                    <div class="resonance-bar-fill" id="resonanceFill"></div>
                 </div>
                 <p class="resonance-text" id="resonanceInfo">Resonance rate: 0%</p>
             </div>
+            <!-- 三级页面跳转按钮 -->
+            <button class="detail-link-btn" onclick="goToDetail()">Open full detail page (3rd level)</button>
         </div>
     </div>
 
     <!-- 1. 自己写的JS计数器 -->
     <script>
         let currentPhotoId = "";
+        let currentPhotoData = {};
 
         function initMyCounter(){
             let count = localStorage.getItem("visitCount");
@@ -251,14 +247,25 @@ resonance-wrap{margin-top:24px}
 
         function openLightbox(card) {
             currentPhotoId = card.dataset.id;
-            const imgSrc = card.querySelector('img').src;
-            document.getElementById('lightbox-img').src = imgSrc;
+            currentPhotoData = {
+                id: card.dataset.id,
+                src: card.dataset.src,
+                title: card.dataset.title,
+                desc: card.dataset.desc
+            };
+            document.getElementById('lightbox-img').src = currentPhotoData.src;
+            document.getElementById('lightbox-title').innerText = currentPhotoData.title;
             document.getElementById('lightbox').classList.add('active');
             loadMood();
             loadResonance();
         }
         function closeLightbox() {
             document.getElementById('lightbox').classList.remove('active');
+        }
+        // 跳转到三级详情页，用 url 参数传递图片信息
+        function goToDetail(){
+            const params = new URLSearchParams(currentPhotoData);
+            window.location.href = "detail.html?" + params.toString();
         }
 
         // ========== Mood Tag Function（每张图独立情绪统计） ==========
@@ -300,7 +307,7 @@ resonance-wrap{margin-top:24px}
             let d = resonanceData[currentPhotoId];
             let rate = d.total === 0 ? 0 : Math.round(d.yes / d.total * 100);
             document.getElementById('resonanceFill').style.width = rate + "%";
-            document.getElementById('resonanceInfo').innerText = Resonance rate: ${rate}% (${d.yes}/${d.total});
+document.getElementById('resonanceInfo').innerText = Resonance rate: ${rate}% (${d.yes}/${d.total});
 
             const btn = document.getElementById("resonanceBtn");
             if(votedList.includes(currentPhotoId)){
@@ -320,7 +327,7 @@ resonance-wrap{margin-top:24px}
                 resonanceData[currentPhotoId] = {total:0, yes:0};
             }
             resonanceData[currentPhotoId].total += 1;
-resonanceData[currentPhotoId].yes += 1;
+            resonanceData[currentPhotoId].yes += 1;
 
             votedList.push(currentPhotoId);
             localStorage.setItem('resonanceData', JSON.stringify(resonanceData));
@@ -346,36 +353,3 @@ resonanceData[currentPhotoId].yes += 1;
 
 </body>
 </html>
-<!-- 放大弹窗 -->
-<div class="lightbox" id="lightbox">
-    <span class="close-btn" onclick="closeLightbox()">×</span>
-    <div class="lightbox-content">
-        <img id="lightbox-img" src="" alt="Enlarged photo">
-
-        <h3 class="section-title">Mark your mood for this photo</h3>
-        <div class="mood-buttons">
-            <button class="mood-btn mood-calm" data-mood="calm">Calm</button>
-            <button class="mood-btn mood-excited" data-mood="excited">Excited</button>
-            <button class="mood-btn mood-nostalgic" data-mood="nostalgic">Nostalgic</button>
-            <button class="mood-btn mood-wonder" data-mood="wonder">Wonder</button>
-        </div>
-        <div class="mood-heatbar" id="heatBar"></div>
-
-        <!-- 新功能：Photo Resonance 共鸣投票 -->
-        <div class="resonance-wrap">
-            <h3 class="section-title">Photo Resonance</h3>
-            <p class="resonance-text">Does this photo resonate with you?</p>
-            <button id="resonanceBtn" onclick="voteResonance()">This resonates with me</button>
-            <div class="resonance-bar-bg">
-                <div class="resonance-bar-fill" id="resonanceFill"></div>
-            </div>
-            <p class="resonance-text" id="resonanceInfo">Resonance rate: 0%</p>
-        </div>
-        <!-- 三级页面跳转按钮 -->
-        <div style="margin-top:20px;">
-            <button onclick="goToDetail()" style="padding:8px 16px; border:none; border-radius:8px; background:#3498db; color:white; cursor:pointer;">
-                Open full detail page (Level 3)
-            </button>
-        </div>
-    </div>
-</div>
