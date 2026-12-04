@@ -1,10 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>Photo Detail | Фотогалерея Минска</title>
-    <meta name="description" content="Detail view for photo of Minsk and Belarus landmarks.">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Photo Detail | Детали фото</title>
     <style>
         * {
             margin: 0;
@@ -14,55 +13,53 @@
         }
         body {
             background-color: #f4f4f4;
-            padding: 30px 15px;
+            padding:30px 15px;
         }
-        header {
-            text-align: center;
-            margin-bottom: 30px;
-        }
-        .back-btn{
-            display:inline-block;
-            margin-bottom:20px;
-            text-decoration:none;
-            color:#2b6cb0;
-        }
-        .detail-wrap{
-            max-width:800px;
+        .wrap{
+            max-width:900px;
             margin:0 auto;
             background:#fff;
             padding:24px;
             border-radius:12px;
-            box-shadow:0 3px 10px rgba(0,0,0,0.12);
+            box-shadow:0 3px 12px #00000018;
         }
-        #detail-img{
-            width:100%;
-            border-radius:8px;
+        .back-btn{
+            display:inline-block;
             margin-bottom:20px;
+            color:#3478f6;
+            cursor:pointer;
+            text-decoration:underline;
         }
-        .section-title{margin:20px 0 10px;font-size:18px;color:#222}
+        img{
+            width:100%;
+            border-radius:10px;
+            margin-bottom:16px;
+        }
+        h2{margin-bottom:8px; color:#222}
+        .desc{color:#666; margin-bottom:24px}
+        .section-title{margin:20px 0 10px;font-size:18px}
         .mood-buttons{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
         .mood-btn{padding:8px 14px;border:none;border-radius:20px;cursor:pointer;color:#fff}
         .mood-calm{background:#488ca8}
         .mood-excited{background:#c95848}
         .mood-nostalgic{background:#825ea0}
         .mood-wonder{background:#379968}
-        .mood-heatbar{height:14px;width:100%;background:#ddd;border-radius:7px;margin:12px 0;display:flex}
+        .mood-heatbar{height:14px;width:100%;background:#2a2a2a;border-radius:7px;margin:12px 0;display:flex}
         .heat-unit{height:100%}
         .resonance-wrap{margin-top:24px}
-        .resonance-bar-bg{width:100%;height:16px;background:#ddd;border-radius:8px;overflow:hidden;margin:10px 0}
+        .resonance-bar-bg{width:100%;height:16px;background:#2a2a2a;border-radius:8px;overflow:hidden;margin:10px 0}
         .resonance-bar-fill{height:100%;background:#ffb74d;transition:0.4s width}
-        .resonance-text{color:#333;margin-bottom:8px}
+        .resonance-text{margin-bottom:8px}
         #resonanceBtn{padding:9px 16px;border:none;border-radius:20px;background:#ffb74d;color:#222;font-weight:bold;cursor:pointer}
         #resonanceBtn.voted{background:#999;cursor:not-allowed}
     </style>
 </head>
 <body>
-    <div class="detail-wrap">
-        <a class="back-btn" href="index.html">← Back to gallery (Home page, Level 1)</a>
-        <header>
-            <h2>Photo Detail Page (Level 3)</h2>
-        </header>
-        <img id="detail-img" alt="photo detail">
+    <div class="wrap">
+        <div class="back-btn" onclick="history.back()">← Return to gallery</div>
+        <img id="detail-img" src="" alt="">
+        <h2 id="detail-title"></h2>
+        <p class="desc" id="detail-desc"></p>
 
         <h3 class="section-title">Mark your mood for this photo</h3>
         <div class="mood-buttons">
@@ -85,34 +82,29 @@
     </div>
 
     <script>
-        const photoMap = {
-            "minsk1": "minsk1.jpg",
-            "minsk2": "minsk2.jpg",
-            "belarus1": "belarus1.jpg",
-            "minsk12": "minsk12.jpg"
-        };
-        const params = new URLSearchParams(window.location.search);
+        const params = new URLSearchParams(location.search);
         let currentPhotoId = params.get("id");
-        if(!photoMap[currentPhotoId]){
-            document.body.innerHTML = "<p>Photo not found. <a href='index.html'>Go back</a></p>";
-        }else{
-            document.getElementById("detail-img").src = photoMap[currentPhotoId];
-            loadMood();
-            loadResonance();
+        if(!currentPhotoId){
+            alert("Photo not found");
+            history.back();
         }
-function saveMood(type){
+        document.getElementById("detail-img").src = params.get("src");
+        document.getElementById("detail-title").innerText = params.get("title");
+        document.getElementById("detail-desc").innerText = params.get("desc");
+
+        function saveMood(type){
             let allMood = JSON.parse(localStorage.getItem('allMood') || '{}');
             if(!allMood[currentPhotoId]){
                 allMood[currentPhotoId] = {"calm":0,"excited":0,"nostalgic":0,"wonder":0};
             }
-            allMood[currentPhotoId][type]++;
+allMood[currentPhotoId][type]++;
             localStorage.setItem('allMood', JSON.stringify(allMood));
             loadMood();
         }
         function loadMood(){
             let allMood = JSON.parse(localStorage.getItem('allMood') || '{}');
             let moodData = allMood[currentPhotoId] || {"calm":0,"excited":0,"nostalgic":0,"wonder":0};
-            const total = Object.values(moodData).reduce((a,b)=>a+b, 1);
+            const total = Object.values(moodData).reduce((a,b)=>a+b,1);
             const bar = document.getElementById('heatBar');
             bar.innerHTML = '';
             const colorMap = {calm:'#488ca8',excited:'#c95848',nostalgic:'#825ea0',wonder:'#379968'};
@@ -138,7 +130,6 @@ function saveMood(type){
             let rate = d.total === 0 ? 0 : Math.round(d.yes / d.total * 100);
             document.getElementById('resonanceFill').style.width = rate + "%";
             document.getElementById('resonanceInfo').innerText = Resonance rate: ${rate}% (${d.yes}/${d.total});
-
             const btn = document.getElementById("resonanceBtn");
             if(votedList.includes(currentPhotoId)){
                 btn.classList.add("voted");
@@ -162,20 +153,8 @@ function saveMood(type){
             localStorage.setItem('votedPhotos', JSON.stringify(votedList));
             loadResonance();
         }
+        loadMood();
+        loadResonance();
     </script>
-    <!-- Yandex 计数器（三级页面也保留统计） -->
-    <script type="text/javascript" >
-    (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
-    m[i].l=1*new Date();
-    for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
-    k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})
-    (window, document, "script", "https://mc.yandex.ru/metrika/tag.js", "ym");
-    ym(114398546, "init", {
-            clickmap:true,
-            trackLinks:true,
-            accurateTrackBounce:true
-    });
-    </script>
-    <noscript><div><img src="https://mc.yandex.ru/watch/114398546" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
 </body>
 </html>
