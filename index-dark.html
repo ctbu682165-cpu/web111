@@ -154,6 +154,7 @@ resonance-wrap{margin-top:24px}
         <p class="subtext">Photos of Minsk and Belarus scenery | Фото пейзажей и достопримечательностей Минска</p>
         <div class="nav-links">
             <a href="javascript:history.back()">← Back to previous page</a>
+            <!-- 这里改成你的真实深色网址 -->
             <a href="https://capable-elf-c57ae6.netlify.app/index-dark.html">Link to this page</a>
         </div>
     </header>
@@ -182,7 +183,7 @@ resonance-wrap{margin-top:24px}
         <!-- 图片2 -->
         <div class="photo-card" data-id="minsk2" onclick="openLightbox(this)">
             <img src="minsk2.jpg" alt="Landmark photo of Minsk | Фото достопримечательности Минска">
-<div class="card-text">
+            <div class="card-text">
                 <h3>Minsk Landmark / Достопримечательность Минска</h3>
                 <p>Famous attraction | Знаменитое место</p>
             </div>
@@ -191,7 +192,7 @@ resonance-wrap{margin-top:24px}
         <div class="photo-card" data-id="belarus1" onclick="openLightbox(this)">
             <img src="belarus1.jpg" alt="Belarus landscape photo | Фото пейзажа Беларуси">
             <div class="card-text">
-            <h3>Belarus Scenery / Пейзаж Беларуси</h3>
+                <h3>Belarus Scenery / Пейзаж Беларуси</h3>
                 <p>Nature picture | Природа Беларуси</p>
             </div>
         </div>
@@ -226,8 +227,8 @@ resonance-wrap{margin-top:24px}
                 <p class="resonance-text">Does this photo resonate with you?</p>
                 <button id="resonanceBtn" onclick="voteResonance()">This resonates with me</button>
                 <div class="resonance-bar-bg">
-                    <div class="resonance-bar-fill" id="resonanceFill"></div>
-</div>
+<div class="resonance-bar-fill" id="resonanceFill"></div>
+                </div>
                 <p class="resonance-text" id="resonanceInfo">Resonance rate: 0%</p>
             </div>
         </div>
@@ -319,10 +320,10 @@ resonance-wrap{margin-top:24px}
                 resonanceData[currentPhotoId] = {total:0, yes:0};
             }
             resonanceData[currentPhotoId].total += 1;
-            resonanceData[currentPhotoId].yes += 1;
+resonanceData[currentPhotoId].yes += 1;
 
             votedList.push(currentPhotoId);
-localStorage.setItem('resonanceData', JSON.stringify(resonanceData));
+            localStorage.setItem('resonanceData', JSON.stringify(resonanceData));
             localStorage.setItem('votedPhotos', JSON.stringify(votedList));
             loadResonance();
         }
