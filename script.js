@@ -1,22 +1,8 @@
 
-// 带超时的 fetch 封装
-async function fetchWithTimeout(url, timeoutMs = 4000) {
-const controller = new AbortController();
-const id = setTimeout(() => controller.abort(), timeoutMs);
-try {
-const res = await fetch(url, { signal: controller.signal });
-clearTimeout(id);
-return res;
-} catch (e) {
-clearTimeout(id);
-throw e;
-}
-}
-
 async function loadMenuJson() {
-const res = await fetchWithTimeout("json.json");
-if (!res.ok) throw new Error("json.json not found");
-return await res.json();
+const res = await fetch("json.json");
+if (!res.ok) throw new Error("Cannot load json.json");
+return res.json();
 }
 
 function renderMenu(countryCode, menuSets) {
@@ -33,26 +19,41 @@ menuEl.appendChild(div);
 });
 }
 
-async function detectGeo() {
+async function start() {
 let menuSets;
 try {
 menuSets = await loadMenuJson();
 } catch (err) {
-console.error("Load menu json error:", err);
-document.getElementById("location-notice").textContent = "Menu file load failed.";
+console.error("json.json error:", err);
+document.getElementById("location-notice").textContent = "Menu file missing!";
 return;
 }
 
+// 兜底：3秒后强制显示默认菜单
+let finished = false;
+const fallbackTimer = setTimeout(() => {
+if (!finished) {
+console.log("Geo lookup timeout, fallback");
+finished = true;
+renderMenu(null, menuSets);
+}
+}, 3000);
+
 try {
-// 这里换成 ipinfo 备选，也可以换回 ipapi.co
-const geoRes = await fetchWithTimeout("https://ipinfo.io/json");
-if (!geoRes.ok) throw new Error("geo api bad response");
+const geoRes = await fetch("https://api.ipgeolocation.io/ipgeo?apiKey=demo");
 const geoData = await geoRes.json();
-renderMenu(geoData.country, menuSets);
-} catch (err) {
-console.warn("Geo detect timeout/fail, use default menu:", err);
+if (!finished) {
+finished = true;
+clearTimeout(fallbackTimer);
+renderMenu(geoData.country_code2, menuSets);
+}
+} catch (e) {
+if (!finished) {
+finished = true;
+clearTimeout(fallbackTimer);
 renderMenu(null, menuSets);
 }
 }
+}
 
-detectGeo();
+start();
