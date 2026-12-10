@@ -1,30 +1,71 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>La Belle Vie | Western Restaurant</title>
-  <link rel="stylesheet" href="style.css"/>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>按访客IP展示不同内容</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 30px;
+      background: #f4f4f4;
+    }
+    .box {
+      background: #fff;
+      padding: 24px;
+      border-radius: 12px;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+  </style>
 </head>
 <body>
-  <header class="header">
-    <h1>La Belle Vie</h1>
-    <p>Authentic Western Cuisine</p>
-  </header>
+  <div class="box">
+    <h2>访客地区内容自动切换</h2>
+    <div id="info">正在获取 IP 和地区信息……</div>
+    <div id="content"></div>
+  </div>
 
-  <section class="info">
-    <p id="location-notice">Detecting your region…</p>
-  </section>
+  <script>
+    // 地区 -> 内容映射，可以自己扩充
+    const regionMap = {
+      "China": { title: "欢迎来自中国的访客", text: "这里是给中国地区展示的内容。" },
+      "Belarus": { title: "Вітаем з Беларусі！", text: "Привет из Минска! Контент для Беларуси." },
+      "Russia": { title: "Привет из России", text: "Контент для посетителей из России." },
+      "United States": { title: "Welcome from USA", text: "Content for visitors from the US." }
+    };
 
-  <main class="menu-container">
-    <h2>Our Menu</h2>
-    <div id="menu-content"></div>
-  </main>
+    async function loadByIP() {
+      try {
+        // 公开接口获取IP+地区，仅演示
+        const res = await fetch("https://ipapi.co/json/");
+        const data = await res.json();
+        const ip = data.ip;
+        const countryName = data.country_name;
 
-  <footer>
-    <p>© 2026 La Belle Vie Western Restaurant</p>
-  </footer>
+        document.getElementById("info").innerText =
+          你的 IP：${ip}｜国家：${countryName};
 
-  <script src="script.js"></script>
+        const target = regionMap[countryName];
+        if (target) {
+          document.getElementById("content").innerHTML = `
+            <h3>${target.title}</h3>
+            <p>${target.text}</p>
+          `;
+        } else {
+          document.getElementById("content").innerHTML = `
+            <h3>Hello from ${countryName}</h3>
+            <p>通用默认内容。</p>
+          `;
+        }
+      } catch (err) {
+        document.getElementById("info").innerText = "获取IP失败";
+        document.getElementById("content").innerText = "无法识别地区，展示默认内容";
+        console.error(err);
+      }
+    }
+
+    loadByIP();
+  </script>
 </body>
 </html>
