@@ -1,34 +1,29 @@
-// Menu data grouped by country code
-const menuSets = {
-US: [
-{ name: "Classic Ribeye Steak", desc: "12oz grass-fed ribeye, garlic butter, roasted potatoes", price: "$38" },
-{ name: "Caesar Salad", desc: "Romaine, parmesan, homemade croutons", price: "$14" },
-{ name: "New York Cheesecake", desc: "Vanilla cheesecake with berry compote", price: "$12" }
-],
-GB: [
-{ name: "Beef Wellington", desc: "Tender fillet, mushroom duxelles, puff pastry", price: "£42" },
-{ name: "English Onion Soup", desc: "Caramelised onion, beef stock, cheddar crouton", price: "£11" },
-{ name: "Sticky Toffee Pudding", desc: "Warm date cake, toffee sauce, vanilla ice cream", price: "£9" }
-],
-FR: [
-{ name: "Coq au Vin", desc: "Chicken braised in red wine, lardons & mushrooms", price: "€32" },
-{ name: "French Onion Soup", desc: "Slow caramelized onions, gruyère, baguette", price: "€13" },
-{ name: "Crème Brûlée", desc: "Vanilla custard with caramelized sugar crust", price: "€10" }
-],
-default: [
-{ name: "Signature Sirloin Steak", desc: "Grilled sirloin, seasonal vegetables, red wine sauce", price: "€34" },
-{ name: "Mixed Green Salad", desc: "Fresh greens, cherry tomato, balsamic dressing", price: "€12" },
-{ name: "Tiramisu", desc: "Italian coffee mascarpone dessert", price: "€11" }
-]
-};
 
-function renderMenu(countryCode) {
+// 带超时的 fetch 封装
+async function fetchWithTimeout(url, timeoutMs = 4000) {
+const controller = new AbortController();
+const id = setTimeout(() => controller.abort(), timeoutMs);
+try {
+const res = await fetch(url, { signal: controller.signal });
+clearTimeout(id);
+return res;
+} catch (e) {
+clearTimeout(id);
+throw e;
+}
+}
+
+async function loadMenuJson() {
+const res = await fetchWithTimeout("json.json");
+if (!res.ok) throw new Error("json.json not found");
+return await res.json();
+}
+
+function renderMenu(countryCode, menuSets) {
 const noticeEl = document.getElementById("location-notice");
 const menuEl = document.getElementById("menu-content");
-
 const selectedMenu = menuSets[countryCode] || menuSets.default;
 noticeEl.textContent = Menu loaded for region: ${countryCode || "global default"};
-
 menuEl.innerHTML = "";
 selectedMenu.forEach(item => {
 const div = document.createElement("div");
@@ -38,15 +33,25 @@ menuEl.appendChild(div);
 });
 }
 
-// Fetch visitor's country by public geo-IP service
 async function detectGeo() {
+let menuSets;
 try {
-const res = await fetch("https://ipapi.co/json/");
-const data = await res.json();
-renderMenu(data.country_code);
+menuSets = await loadMenuJson();
 } catch (err) {
-console.warn("Geo detection failed, use default menu", err);
-renderMenu(null);
+console.error("Load menu json error:", err);
+document.getElementById("location-notice").textContent = "Menu file load failed.";
+return;
+}
+
+try {
+// 这里换成 ipinfo 备选，也可以换回 ipapi.co
+const geoRes = await fetchWithTimeout("https://ipinfo.io/json");
+if (!geoRes.ok) throw new Error("geo api bad response");
+const geoData = await geoRes.json();
+renderMenu(geoData.country, menuSets);
+} catch (err) {
+console.warn("Geo detect timeout/fail, use default menu:", err);
+renderMenu(null, menuSets);
 }
 }
 
