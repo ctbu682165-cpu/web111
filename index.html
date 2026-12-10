@@ -27,59 +27,78 @@
   </div>
 
   <script>
-    const regionMap = {
-      "China": {
-        title: "Welcome visitor from China",
-        text: "This content is shown for visitors located in China."
-      },
-      "Belarus": {
+    // 优先 country code 匹配，BY = Belarus
+    const rules = {
+      BY: {
         title: "Welcome visitor from Belarus",
         text: "This special content is displayed for visitors from Belarus."
       },
-      "Russia": {
+      CN: {
+        title: "Welcome visitor from China",
+        text: "This content is shown for visitors located in China."
+      },
+      RU: {
         title: "Welcome visitor from Russia",
         text: "This content is prepared for visitors from Russia."
       },
-      "United States": {
+      US: {
         title: "Welcome visitor from the United States",
         text: "This content is prepared for visitors from the US."
       }
     };
 
-    async function loadByIP() {
-      try {
-        const res = await fetch("https://ipapi.co/json/");
-        if (!res.ok) throw new Error("Request failed");
-        const data = await res.json();
+    // 备选 CORS 友好接口
+    const endpoints = [
+      "https://ipinfo.io/lite",
+      "https://hackmyip.com/api/ip"
+    ];
 
-        const ip = data.ip;
-        const countryName = data.country_name || "Unknown";
-
-        document.getElementById("info").innerText =
-          Your IP: ${ip} | Country: ${countryName};
-
-        const target = regionMap[countryName];
-        if (target) {
-          document.getElementById("content").innerHTML = `
-            <h3>${target.title}</h3>
-            <p>${target.text}</p>
-          `;
-        } else {
-          document.getElementById("content").innerHTML = `
-            <h3>Hello from ${countryName}</h3>
-            <p>This is the default content for other regions.</p>
-          `;
-        }
-      } catch (err) {
-        document.getElementById("info").innerText = "Cannot retrieve IP location";
-        document.getElementById("content").innerHTML = `
-          <h3>Default page</h3>
-          <p>Location detection unavailable.</p>
-        `;
-      }
+    function timeoutFetch(url, ms = 5000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), ms);
+      return fetch(url, { signal: controller.signal })
+        .then(r => { clearTimeout(timer); return r; })
+        .catch(e => { clearTimeout(timer); throw e; });
     }
 
-    loadByIP();
+    async function detect() {
+      for (const url of endpoints) {
+        try {
+          const res = await timeoutFetch(url);
+          if (!res.ok) continue;
+          const data = await res.json();
+
+          const code = (data.country  data.countryCode  "").toUpperCase();
+          const countryName = data.country  data.countryName  "Unknown";
+          const ip = data.ip || "unknown";
+
+          document.getElementById("info").innerText =
+            Your IP: ${ip} | Country code: ${code} | Country: ${countryName};
+
+          const matched = rules[code];
+          if (matched) {
+            document.getElementById("content").innerHTML = `
+              <h3>${matched.title}</h3>
+              <p>${matched.text}</p>
+            `;
+          } else {
+            document.getElementById("content").innerHTML = `
+              <h3>Hello from ${countryName}</h3>
+              <p>This is the default content for other regions.</p>
+            `;
+          }
+          return;
+        } catch {
+          continue;
+        }
+      }
+      document.getElementById("info").innerText = "Location lookup failed";
+      document.getElementById("content").innerHTML = `
+        <h3>Default page</h3>
+        <p>Could not fetch location information.</p>
+      `;
+    }
+    detect();
   </script>
 </body>
 </html>
