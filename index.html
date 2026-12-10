@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Show different content by visitor IP</title>
+  <title>Content by Visitor IP</title>
   <style>
     body {
       font-family: Arial, sans-serif;
@@ -33,8 +33,8 @@
         text: "This content is shown for visitors located in China."
       },
       "Belarus": {
-        title: "Welcome to Belarus!",
-        text: "Hello! This section is for visitors from Belarus. Glad to see you here."
+        title: "Welcome visitor from Belarus",
+        text: "This special content is displayed for visitors from Belarus."
       },
       "Russia": {
         title: "Welcome visitor from Russia",
@@ -46,48 +46,35 @@
       }
     };
 
-    const apiList = [
-      "https://ipapi.co/json/"
-    ];
-
-    async function tryFetch(apiUrl) {
-      const res = await fetch(apiUrl);
-      if (!res.ok) throw new Error("api error");
-      return res.json();
-    }
-
     async function loadByIP() {
-      let data = null;
-      for (const url of apiList) {
-        try {
-          data = await tryFetch(url);
-          break;
-        } catch (e) {
-          continue;
+      try {
+        const res = await fetch("https://ipapi.co/json/");
+        if (!res.ok) throw new Error("Request failed");
+        const data = await res.json();
+
+        const ip = data.ip;
+        const countryName = data.country_name || "Unknown";
+
+        document.getElementById("info").innerText =
+          Your IP: ${ip} | Country: ${countryName};
+
+        const target = regionMap[countryName];
+        if (target) {
+          document.getElementById("content").innerHTML = `
+            <h3>${target.title}</h3>
+            <p>${target.text}</p>
+          `;
+        } else {
+          document.getElementById("content").innerHTML = `
+            <h3>Hello from ${countryName}</h3>
+            <p>This is the default content for other regions.</p>
+          `;
         }
-      }
-      if (!data) {
-        document.getElementById("info").innerText = "Failed to load IP information";
-        document.getElementById("content").innerText = "Region cannot be detected, showing default content";
-        return;
-      }
-
-      const ip = data.ip;
-      const countryName = data.country_name ?? "Unknown";
-
-      document.getElementById("info").innerText =
-        Your IP: ${ip} | Country: ${countryName};
-
-      const target = regionMap[countryName];
-      if (target) {
+      } catch (err) {
+        document.getElementById("info").innerText = "Cannot retrieve IP location";
         document.getElementById("content").innerHTML = `
-          <h3>${target.title}</h3>
-          <p>${target.text}</p>
-        `;
-      } else {
-        document.getElementById("content").innerHTML = `
-          <h3>Hello from ${countryName}</h3>
-          <p>This is the default content for other regions.</p>
+          <h3>Default page</h3>
+          <p>Location detection unavailable.</p>
         `;
       }
     }
