@@ -1,14 +1,23 @@
 
-async function loadMenuJson() {
-const res = await fetch("json.json");
-if (!res.ok) throw new Error("Cannot load json.json");
-return res.json();
-}
+const menuData = {
+"US": [
+{ name: "Steak", desc: "Beef steak with sauce", price: "$28" },
+{ name: "Burger", desc: "Beef burger with fries", price: "$15" }
+],
+"FR": [
+{ name: "Escargot", desc: "Garlic snails", price: "€22" },
+{ name: "Coq au Vin", desc: "French chicken stew", price: "€26" }
+],
+"default": [
+{ name: "Grilled Chicken", desc: "Simple grilled chicken", price: "$18" },
+{ name: "Pasta", desc: "Cream pasta", price: "$14" }
+]
+};
 
-function renderMenu(countryCode, menuSets) {
+function renderMenu(countryCode) {
 const noticeEl = document.getElementById("location-notice");
 const menuEl = document.getElementById("menu-content");
-const selectedMenu = menuSets[countryCode] || menuSets.default;
+const selectedMenu = menuData[countryCode] || menuData.default;
 noticeEl.textContent = Menu loaded for region: ${countryCode || "global default"};
 menuEl.innerHTML = "";
 selectedMenu.forEach(item => {
@@ -20,38 +29,24 @@ menuEl.appendChild(div);
 }
 
 async function start() {
-let menuSets;
-try {
-menuSets = await loadMenuJson();
-} catch (err) {
-console.error("json.json error:", err);
-document.getElementById("location-notice").textContent = "Menu file missing!";
-return;
-}
-
-// 兜底：3秒后强制显示默认菜单
-let finished = false;
-const fallbackTimer = setTimeout(() => {
-if (!finished) {
-console.log("Geo lookup timeout, fallback");
-finished = true;
-renderMenu(null, menuSets);
+// 兜底：3秒强制展示默认菜单
+let done = false;
+setTimeout(() => {
+if (!done) {
+done = true;
+renderMenu(null);
 }
 }, 3000);
 
 try {
-const geoRes = await fetch("https://api.ipgeolocation.io/ipgeo?apiKey=demo");
-const geoData = await geoRes.json();
-if (!finished) {
-finished = true;
-clearTimeout(fallbackTimer);
-renderMenu(geoData.country_code2, menuSets);
-}
+const res = await fetch("https://ipinfo.io/json");
+const info = await res.json();
+done = true;
+renderMenu(info.country);
 } catch (e) {
-if (!finished) {
-finished = true;
-clearTimeout(fallbackTimer);
-renderMenu(null, menuSets);
+if (!done) {
+done = true;
+renderMenu(null);
 }
 }
 }
