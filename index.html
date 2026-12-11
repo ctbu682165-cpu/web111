@@ -1,167 +1,120 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>IP-Targeted Content Demo</title>
-<style>
-  * { box-sizing: border-box; }
-  body {
-    margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px;
-    font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-    background: radial-gradient(circle at 30% 20%, #1f2937, #0b1020 70%);
-    color: #e5e7eb;
-  }
-  .card {
-    max-width: 540px; width: 100%; padding: 36px 32px; border-radius: 20px;
-    background: rgba(255,255,255,.05);
-    border: 1px solid rgba(255,255,255,.12);
-    border-top: 4px solid var(--accent, #38bdf8);
-    box-shadow: 0 20px 60px rgba(0,0,0,.45);
-    backdrop-filter: blur(8px);
-  }
-  .badge {
-    display: inline-block; padding: 4px 12px; border-radius: 999px;
-    font-size: 12px; letter-spacing: .08em; text-transform: uppercase;
-    background: rgba(255,255,255,.08); color: var(--accent);
-    border: 1px solid rgba(255,255,255,.15);
-  }
-  h1 { font-size: 1.6rem; margin: 18px 0 10px; line-height: 1.35; }
-  p  { color: #9ca3af; line-height: 1.7; margin: 0 0 22px; }
-  .links a {
-    display: inline-block; margin: 0 10px 10px 0; padding: 10px 18px; border-radius: 10px;
-    background: var(--accent); color: #0b1020; font-weight: 600;
-    text-decoration: none; font-size: 14px;
-  }
-  .links a:hover { filter: brightness(1.12); }
-  footer {
-    margin-top: 26px; padding-top: 16px; font-size: 13px; color: #6b7280;
-    border-top: 1px dashed rgba(255,255,255,.12);
-  }
-  code { background: rgba(255,255,255,.08); padding: 2px 8px; border-radius: 6px; color: #d1d5db; }
-</style>
+  <meta charset="UTF-8">
+  <title>多语言示例</title>
 </head>
 <body>
-  <div class="card" style="--accent:#38bdf8">
-    <span class="badge">Visitor</span>
-    <h1>Hello, stranger 👋</h1>
-    <p>This is the default page. If you're in a specific IP range, you'll see different content.</p>
-    <div class="links"><a href="#">Learn more</a></div>
-    <footer>Your IP: <code id="ip">detecting…</code></footer>
-  </div>
+  <select id="langSwitcher" aria-label="Language">
+    <option value="zh-CN">简体中文</option>
+    <option value="en">English</option>
+    <option value="ja">日本語</option>
+  </select>
+
+  <h1 data-i18n="title"></h1>
+  <p data-i18n="intro"></p>
+
+  <input data-i18n-attr="placeholder:searchPlaceholder" />
+  <p id="countText" data-i18n="count" data-i18n-vars='{"n":5}'></p>
+  <button data-i18n="submit"></button>
 
   <script>
-    // ====== 1. Content rule configuration ======
-    const DEFAULT_CONTENT = {
-      badge: 'Visitor',
-      title: 'Hello, stranger 👋',
-      desc: 'This is the default page. If you\'re in a specific IP range, you\'ll see different content.',
-      color: '#38bdf8',
-      links: [{ text: 'Learn more', href: '#' }]
-    };
-
-    const RULES = [
-      {
-        ips: ['203.0.113.7'],
-        content: {
-          badge: 'VIP',
-          title: 'Welcome back, internal test machine 🎉',
-          desc: 'Your IP matches the allowlist, so you can see this line only you can see.',
-          color: '#1a73e8',
-          links: [{ text: 'Internal admin panel', href: '/admin' }]
-        }
-      },
-      {
-        cidrs: ['127.0.0.0/8', '10.0.0.0/8', '192.168.0.0/16'],
-        content: {
-          badge: 'LAN',
-          title: 'You\'re on a local network 🏠',
-          desc: 'Private address detected — here\'s a LAN-only message.',
-          color: '#0f9d58',
-          links: [{ text: 'LAN documentation', href: '#' }]
-        }
-      },
-      {
-        countries: ['BY'],
-        content: {
-          badge: 'Belarus',
-          title: 'Welcome visitor from Belarus 🇧🇾',
-          desc: 'This special content is shown for visitors located in Belarus.',
-          color: '#34d399',
-          links: [{ text: 'More about Belarus', href: '#' }]
-        }
-      },
-      {
-        countries: ['US'],
-        content: {
-          badge: 'Overseas',
-          title: 'Hello from overseas 🌍',
-          desc: 'Based on your IP location, here\'s the English version of the content.',
-          color: '#f59e0b',
-          links: [{ text: 'English Site', href: '/en' }]
-        }
-      }
-    ];
-
-    // ====== 2. Utilities ======
-    const esc = s => String(s).replace(/[&<>"']/g,
-      c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-
-    function ipv4ToInt(ip) {
-      const p = ip.split('.').map(Number);
-      if (p.length !== 4 || p.some(n => !Number.isInteger(n) || n < 0 || n > 255)) return null;
-      return ((p[0] << 24) >>> 0) + (p[1] << 16) + (p[2] << 8) + p[3];
+  /* ============ 1. 语言包 ============ */
+  const messages = {
+    'zh-CN': {
+      title: '欢迎来到我的网站',
+      intro: '这是一个多语言演示页面。',
+      searchPlaceholder: '搜索…',
+      count: '当前共 {n} 条内容',
+      submit: '提交'
+    },
+    en: {
+      title: 'Welcome to my website',
+      intro: 'This is a multilingual demo page.',
+      searchPlaceholder: 'Search…',
+      count: 'There are {n} items',
+      submit: 'Submit'
+    },
+    ja: {
+      title: '私のサイトへようこそ',
+      intro: 'これは多言語デモページです。',
+      searchPlaceholder: '検索…',
+      count: '現在 {n} 件のコンテンツがあります',
+      submit: '送信'
     }
+  };
 
-    function inCidr(ip, cidr) {
-      const [net, bitsStr] = cidr.split('/');
-      const bits = Number(bitsStr ?? 32);
-      const a = ipv4ToInt(ip), b = ipv4ToInt(net);
-      if (a === null || b === null || !Number.isInteger(bits)) return false;
-      if (bits === 0) return true;
-      const mask = (0xffffffff << (32 - bits)) >>> 0;
-      return (a & mask) === (b & mask);
+  /* ============ 2. i18n 核心 ============ */
+  const STORAGE_KEY = 'site-lang';
+  const FALLBACK = 'zh-CN';
+  let currentLang = FALLBACK;
+
+  // 取词条，支持 {n} 这类占位符
+  function t(key, vars) {
+    const dict = messages[currentLang] || {};
+    const base = messages[FALLBACK] || {};
+    let str = dict[key] ?? base[key] ?? key;
+    if (vars) {
+      for (const k in vars) str = str.split(`{${k}}`).join(vars[k]);
     }
+    return str;
+  }
 
-    // ====== 3. Get visitor IP ======
-    async function getVisitorInfo() {
-      try {
-        const r = await fetch('https://ipapi.co/json/', { cache: 'no-store' });
-        if (!r.ok) throw new Error('http ' + r.status);
-        const d = await r.json();
-        return { ip: d.ip || '', country: d.country_code || '' };
-      } catch (e) {
-        console.warn('IP lookup failed, falling back to default content', e);
-        return { ip: '', country: '' };
-      }
-    }
+  // 扫描并替换页面上的文本 / 属性
+  function applyI18n(root = document) {
+    root.querySelectorAll('[data-i18n]').forEach(el => {
+      let vars = null;
+      try { vars = el.dataset.i18nVars ? JSON.parse(el.dataset.i18nVars) : null; } catch (e) {}
+      el.textContent = t(el.dataset.i18n, vars);
+    });
 
-    // ====== 4. Match rules ======
-    function findContent(ip, country) {
-      for (const rule of RULES) {
-        if (rule.ips && rule.ips.includes(ip)) return rule.content;
-        if (rule.cidrs && rule.cidrs.some(c => inCidr(ip, c))) return rule.content;
-        if (rule.countries && country && rule.countries.includes(country)) return rule.content;
-      }
-      return DEFAULT_CONTENT;
-    }
+    // 富文本（含 <br>、<a> 等），词条是可信内容时才用
+    root.querySelectorAll('[data-i18n-html]').forEach(el => {
+      el.innerHTML = t(el.dataset.i18nHtml);
+    });
 
-    // ====== 5. Render ======
-    function render(content, ip) {
-      document.title = content.title;
-      document.querySelector('.card').style.setProperty('--accent', content.color);
-      document.querySelector('.badge').textContent = content.badge;
-      document.querySelector('h1').textContent = content.title;
-      document.querySelector('p').textContent = content.desc;
-      document.querySelector('.links').innerHTML = content.links
-        .map(l => `<a href="${esc(l.href)}">${esc(l.text)}</a>`).join('');
-      document.getElementById('ip').textContent = ip || 'unknown';
-    }
+    // 属性翻译：data-i18n-attr="placeholder:key,title:key2"
+    root.querySelectorAll('[data-i18n-attr]').forEach(el => {
+      el.dataset.i18nAttr.split(',').forEach(pair => {
+        const [attr, key] = pair.split(':').map(s => s && s.trim());
+        if (attr && key) el.setAttribute(attr, t(key));
+      });
+    });
+  }
 
-    (async () => {
-      const { ip, country } = await getVisitorInfo();
-      render(findContent(ip, country), ip);
-    })();
+  // 切换语言
+  function setLang(lang) {
+    if (!messages[lang]) lang = FALLBACK;
+    currentLang = lang;
+
+    document.documentElement.lang = lang;              // 无障碍 + SEO
+    localStorage.setItem(STORAGE_KEY, lang);
+    applyI18n();
+
+    const sel = document.getElementById('langSwitcher');
+    if (sel) sel.value = lang;
+
+    // 让其他模块（如图表、日期格式化）能感知切换
+    document.dispatchEvent(new CustomEvent('langchange', { detail: { lang } }));
+  }
+
+  // 初始语言：已保存 > 浏览器语言 > 兜底
+  function detectLang() {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved && messages[saved]) return saved;
+
+    const nav = navigator.language || FALLBACK;
+    if (messages[nav]) return nav;
+    const short = nav.split('-')[0];
+    return Object.keys(messages).find(k => k.split('-')[0] === short) || FALLBACK;
+  }
+
+  /* ============ 3. 初始化 ============ */
+  document.getElementById('langSwitcher').addEventListener('change', e => {
+    setLang(e.target.value);
+  });
+
+  setLang(detectLang());
   </script>
 </body>
 </html>
