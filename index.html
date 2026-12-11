@@ -1,120 +1,512 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8">
-  <title>多语言示例</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>语言漫游 · 汉语 英语 俄语</title>
+<style>
+  :root{
+    --bg:#f5f7fb;
+    --ink:#161b29;
+    --muted:#5b6480;
+    --line:#e4e8f2;
+    --zh:#d94f3d;
+    --en:#2f6fed;
+    --ru:#6c4fd8;
+    --radius:18px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB",
+                "Microsoft YaHei","Noto Sans SC",Roboto,Arial,sans-serif;
+    color:var(--ink);
+    line-height:1.75;
+    background:
+      radial-gradient(900px 500px at 12% -10%, #e7edff 0%, transparent 60%),
+      radial-gradient(800px 500px at 100% 0%, #fdeee9 0%, transparent 55%),
+      var(--bg);
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* ---------- 顶部导航 ---------- */
+  header{
+    position:sticky;top:0;z-index:50;
+    backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
+    background:rgba(255,255,255,.78);
+    border-bottom:1px solid var(--line);
+  }
+  .nav{
+    max-width:1080px;margin:0 auto;padding:12px 22px;
+    display:flex;align-items:center;justify-content:space-between;gap:16px;
+  }
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.02rem;letter-spacing:.2px;}
+  .brand .dot{
+    width:26px;height:26px;border-radius:9px;
+    background:linear-gradient(135deg,var(--zh),var(--en) 55%,var(--ru));
+    box-shadow:0 4px 12px rgba(47,111,237,.35);
+  }
+  .lang-switch{
+    display:flex;gap:6px;background:#fff;border:1px solid var(--line);
+    padding:4px;border-radius:999px;box-shadow:0 2px 10px rgba(22,27,41,.05);
+  }
+  .lang-switch button{
+    border:0;background:transparent;cursor:pointer;font:inherit;
+    font-size:.86rem;font-weight:600;padding:7px 15px;border-radius:999px;
+    color:var(--muted);transition:all .22s ease;white-space:nowrap;
+  }
+  .lang-switch button:hover{color:var(--ink);}
+  .lang-switch button.active{
+    background:linear-gradient(135deg,#3a6df0,#6c4fd8);
+    color:#fff;box-shadow:0 4px 12px rgba(58,109,240,.32);
+  }
+
+  /* ---------- 主区域 ---------- */
+  main{max-width:1080px;margin:0 auto;padding:0 22px;}
+
+  .hero{padding:74px 0 46px;text-align:center;max-width:780px;margin:0 auto;}
+  .hero .badge{
+    display:inline-block;font-size:.78rem;font-weight:700;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--en);background:#eaf0ff;
+    padding:6px 15px;border-radius:999px;margin-bottom:20px;
+  }
+  .hero h1{
+    font-size:clamp(1.9rem,4.4vw,3rem);line-height:1.22;
+    margin:0 0 16px;letter-spacing:-.5px;
+  }
+  .hero p{margin:0;color:var(--muted);font-size:1.06rem;}
+
+  /* ---------- 语言卡片 ---------- */
+  .cards{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));
+    gap:22px;padding-bottom:8px;
+  }
+  .card{
+    background:#fff;border:1px solid var(--line);border-radius:var(--radius);
+    padding:26px 24px 24px;position:relative;overflow:hidden;
+    box-shadow:0 10px 30px -18px rgba(22,27,41,.35);
+    transition:transform .28s ease, box-shadow .28s ease;
+  }
+  .card:hover{transform:translateY(-5px);box-shadow:0 24px 46px -24px rgba(22,27,41,.48);}
+  .card::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:var(--c);}
+  .glyph{
+    width:54px;height:54px;border-radius:16px;display:grid;place-items:center;
+    font-size:1.5rem;font-weight:800;color:#fff;background:var(--c);
+    box-shadow:0 12px 24px -12px var(--c);margin-bottom:16px;
+  }
+  .card h2{font-size:1.3rem;margin:0 0 6px;line-height:1.3;}
+  .card .tag{
+    display:block;font-size:.76rem;font-weight:700;color:var(--c);
+    letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px;
+  }
+  .card h3{
+    font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--muted);margin:24px 0 10px;display:flex;align-items:center;gap:10px;
+  }
+  .card h3::after{content:"";flex:1;height:1px;background:var(--line);}
+  .card p{margin:0;color:#39415a;font-size:.95rem;}
+  .card ul{margin:0;padding:0;list-style:none;display:grid;gap:9px;}
+  .card li{position:relative;padding-left:20px;font-size:.94rem;color:#39415a;}
+  .card li::before{
+    content:"";position:absolute;left:3px;top:.62em;
+    width:7px;height:7px;border-radius:50%;background:var(--c);opacity:.8;
+  }
+
+  /* ---------- 对比表格 ---------- */
+  .section-title{text-align:center;margin:64px auto 26px;max-width:700px;}
+  .section-title h2{font-size:clamp(1.4rem,2.6vw,1.9rem);margin:0 0 10px;letter-spacing:-.3px;}
+  .section-title p{margin:0;color:var(--muted);font-size:.98rem;}
+
+  .table-wrap{
+    overflow-x:auto;border-radius:var(--radius);border:1px solid var(--line);
+    background:#fff;box-shadow:0 16px 44px -28px rgba(22,27,41,.55);
+  }
+  table{border-collapse:collapse;width:100%;min-width:640px;font-size:.93rem;}
+  th,td{padding:15px 18px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top;}
+  thead th{
+    background:#f7f9ff;font-size:.78rem;letter-spacing:.08em;
+    text-transform:uppercase;color:var(--muted);font-weight:700;
+  }
+  thead th:nth-child(2){color:var(--zh);}
+  thead th:nth-child(3){color:var(--en);}
+  thead th:nth-child(4){color:var(--ru);}
+  tbody tr:last-child td{border-bottom:0;}
+  tbody tr:hover{background:#fafbff;}
+  td:first-child{font-weight:700;color:var(--ink);white-space:nowrap;}
+
+  /* ---------- 页脚 ---------- */
+  footer{
+    margin-top:68px;padding:36px 22px 52px;border-top:1px solid var(--line);
+    text-align:center;color:var(--muted);font-size:.9rem;
+  }
+  footer .quote{font-size:1.05rem;color:var(--ink);font-weight:600;margin-bottom:8px;}
+
+  /* 语言切换时的淡入效果 */
+  .fade{animation:fadeIn .35s ease;}
+  @keyframes fadeIn{from{opacity:.25;transform:translateY(4px);}to{opacity:1;transform:none;}}
+
+  @media (max-width:560px){
+    .nav{padding:10px 16px;flex-direction:column;align-items:stretch;gap:10px;}
+    .brand{justify-content:center;}
+    .lang-switch{justify-content:center;}
+    main{padding:0 16px;}
+    .hero{padding:52px 0 36px;}
+    th,td{padding:12px 14px;}
+  }
+</style>
 </head>
 <body>
-  <select id="langSwitcher" aria-label="Language">
-    <option value="zh-CN">简体中文</option>
-    <option value="en">English</option>
-    <option value="ja">日本語</option>
-  </select>
 
-  <h1 data-i18n="title"></h1>
-  <p data-i18n="intro"></p>
+<header>
+  <div class="nav">
+    <div class="brand"><span class="dot"></span><span data-i18n="brand">语言漫游</span></div>
+    <div class="lang-switch" role="group" aria-label="Language switch">
+      <button type="button" data-lang="zh" class="active">中文</button>
+      <button type="button" data-lang="en">English</button>
+      <button type="button" data-lang="ru">Русский</button>
+    </div>
+  </div>
+</header>
 
-  <input data-i18n-attr="placeholder:searchPlaceholder" />
-  <p id="countText" data-i18n="count" data-i18n-vars='{"n":5}'></p>
-  <button data-i18n="submit"></button>
+<main>
+  <!-- 首屏 -->
+  <section class="hero">
+    <span class="badge" data-i18n="hero_badge">三种语言 · 三种世界观</span>
+    <h1 data-i18n="hero_title">走近汉语、英语与俄语</h1>
+    <p data-i18n="hero_intro">语言不只是交流的工具……</p>
+  </section>
 
-  <script>
-  /* ============ 1. 语言包 ============ */
-  const messages = {
-    'zh-CN': {
-      title: '欢迎来到我的网站',
-      intro: '这是一个多语言演示页面。',
-      searchPlaceholder: '搜索…',
-      count: '当前共 {n} 条内容',
-      submit: '提交'
-    },
-    en: {
-      title: 'Welcome to my website',
-      intro: 'This is a multilingual demo page.',
-      searchPlaceholder: 'Search…',
-      count: 'There are {n} items',
-      submit: 'Submit'
-    },
-    ja: {
-      title: '私のサイトへようこそ',
-      intro: 'これは多言語デモページです。',
-      searchPlaceholder: '検索…',
-      count: '現在 {n} 件のコンテンツがあります',
-      submit: '送信'
-    }
-  };
+  <!-- 三张语言卡片 -->
+  <section class="cards">
+    <!-- 汉语 -->
+    <article class="card" style="--c:var(--zh)">
+      <div class="glyph">汉</div>
+      <h2 data-i18n="card1_title">汉语</h2>
+      <span class="tag" data-i18n="card1_tag">汉藏语系 · 表意文字</span>
+      <h3 data-i18n="card1_origin_h">起源</h3>
+      <p data-i18n="card1_origin"></p>
+      <h3 data-i18n="card1_feat_h">特点</h3>
+      <ul>
+        <li data-i18n="card1_f1"></li>
+        <li data-i18n="card1_f2"></li>
+        <li data-i18n="card1_f3"></li>
+        <li data-i18n="card1_f4"></li>
+      </ul>
+    </article>
 
-  /* ============ 2. i18n 核心 ============ */
-  const STORAGE_KEY = 'site-lang';
-  const FALLBACK = 'zh-CN';
-  let currentLang = FALLBACK;
+    <!-- 英语 -->
+    <article class="card" style="--c:var(--en)">
+      <div class="glyph">A</div>
+      <h2 data-i18n="card2_title">英语</h2>
+      <span class="tag" data-i18n="card2_tag">印欧语系 · 日耳曼语族</span>
+      <h3 data-i18n="card2_origin_h">起源</h3>
+      <p data-i18n="card2_origin"></p>
+      <h3 data-i18n="card2_feat_h">特点</h3>
+      <ul>
+        <li data-i18n="card2_f1"></li>
+        <li data-i18n="card2_f2"></li>
+        <li data-i18n="card2_f3"></li>
+        <li data-i18n="card2_f4"></li>
+      </ul>
+    </article>
 
-  // 取词条，支持 {n} 这类占位符
-  function t(key, vars) {
-    const dict = messages[currentLang] || {};
-    const base = messages[FALLBACK] || {};
-    let str = dict[key] ?? base[key] ?? key;
-    if (vars) {
-      for (const k in vars) str = str.split(`{${k}}`).join(vars[k]);
-    }
-    return str;
+    <!-- 俄语 -->
+    <article class="card" style="--c:var(--ru)">
+      <div class="glyph">Я</div>
+      <h2 data-i18n="card3_title">俄语</h2>
+      <span class="tag" data-i18n="card3_tag">印欧语系 · 斯拉夫语族</span>
+      <h3 data-i18n="card3_origin_h">起源</h3>
+      <p data-i18n="card3_origin"></p>
+      <h3 data-i18n="card3_feat_h">特点</h3>
+      <ul>
+        <li data-i18n="card3_f1"></li>
+        <li data-i18n="card3_f2"></li>
+        <li data-i18n="card3_f3"></li>
+        <li data-i18n="card3_f4"></li>
+      </ul>
+    </article>
+  </section>
+
+  <!-- 对比表格 -->
+  <section>
+    <div class="section-title">
+      <h2 data-i18n="table_h">三种语言对比一览</h2>
+      <p data-i18n="table_sub">从语系、文字到语法，看看它们的异同。</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th data-i18n="th_item">项目</th>
+            <th data-i18n="th_zh">汉语</th>
+            <th data-i18n="th_en">英语</th>
+            <th data-i18n="th_ru">俄语</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td data-i18n="r1_l">语系</td>
+            <td data-i18n="r1_zh"></td>
+            <td data-i18n="r1_en"></td>
+            <td data-i18n="r1_ru"></td>
+          </tr>
+          <tr>
+            <td data-i18n="r2_l">文字</td>
+            <td data-i18n="r2_zh"></td>
+            <td data-i18n="r2_en"></td>
+            <td data-i18n="r2_ru"></td>
+          </tr>
+          <tr>
+            <td data-i18n="r3_l">声调</td>
+            <td data-i18n="r3_zh"></td>
+            <td data-i18n="r3_en"></td>
+            <td data-i18n="r3_ru"></td>
+          </tr>
+          <tr>
+            <td data-i18n="r4_l">语法</td>
+            <td data-i18n="r4_zh"></td>
+            <td data-i18n="r4_en"></td>
+            <td data-i18n="r4_ru"></td>
+          </tr>
+          <tr>
+            <td data-i18n="r5_l">使用人口</td>
+            <td data-i18n="r5_zh"></td>
+            <td data-i18n="r5_en"></td>
+            <td data-i18n="r5_ru"></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="quote" data-i18n="footer_quote"></div>
+  <div data-i18n="footer_note"></div>
+</footer>
+
+<script>
+/* ====== 三语文案 ====== */
+const I18N = {
+  zh: {
+    page_title: "语言漫游 · 汉语 英语 俄语",
+    brand: "语言漫游",
+    hero_badge: "三种语言 · 三种世界观",
+    hero_title: "走近汉语、英语与俄语",
+    hero_intro: "语言不只是交流的工具，它承载着历史、思维方式与文化记忆。下面我们一起来看这三种重要语言的起源与特点。",
+
+    card1_title: "汉语",
+    card1_tag: "汉藏语系 · 表意文字",
+    card1_origin_h: "起源",
+    card1_origin: "汉语属于汉藏语系，是世界上使用人数最多的语言之一。它的文字系统可追溯至三千多年前商代的甲骨文，是至今仍在使用的最古老文字体系之一。现代标准语为普通话，以北京语音为标准音。",
+    card1_feat_h: "特点",
+    card1_f1: "声调语言：普通话有四个声调，声调不同，意思就不同。",
+    card1_f2: "以汉字表意，一字一音一义，书写时不按词连写。",
+    card1_f3: "缺少形态变化，语法主要依靠语序和虚词。",
+    card1_f4: "量词丰富，如“一本书”“一匹马”“一条河”。",
+
+    card2_title: "英语",
+    card2_tag: "印欧语系 · 日耳曼语族",
+    card2_origin_h: "起源",
+    card2_origin: "英语属于印欧语系日耳曼语族，起源于公元 5 世纪盎格鲁-撒克逊人等日耳曼部落带到不列颠的方言。1066 年诺曼征服之后，大量法语和拉丁语词汇进入英语，形成了今天层次丰富的词汇面貌。",
+    card2_feat_h: "特点",
+    card2_f1: "使用 26 个拉丁字母，但拼写与读音的对应并不完全规则。",
+    card2_f2: "语序比较固定，基本句式为主语—谓语—宾语。",
+    card2_f3: "动词有时、体、态的变化，名词有单复数和所有格。",
+    card2_f4: "借词极多，来自法语、拉丁语、希腊语等，也是全球最广泛使用的第二语言。",
+
+    card3_title: "俄语",
+    card3_tag: "印欧语系 · 斯拉夫语族",
+    card3_origin_h: "起源",
+    card3_origin: "俄语属于印欧语系斯拉夫语族东斯拉夫语支，源自古罗斯时期的古东斯拉夫语。它使用西里尔字母书写，这套字母体系形成于 9—10 世纪，并在后来的文字改革中逐渐演变为今天的形态。",
+    card3_feat_h: "特点",
+    card3_f1: "名词、形容词和代词有六个格，语法关系主要靠词尾变化表示。",
+    card3_f2: "动词严格区分完成体与未完成体，这是俄语的核心特征之一。",
+    card3_f3: "西里尔字母共 33 个，有些字母与拉丁字母形状相近但读音不同。",
+    card3_f4: "重音位置不固定，而且会影响元音的实际发音。",
+
+    table_h: "三种语言对比一览",
+    table_sub: "从语系、文字到语法，看看它们的异同。",
+    th_item: "项目", th_zh: "汉语", th_en: "英语", th_ru: "俄语",
+    r1_l: "语系",
+    r1_zh: "汉藏语系", r1_en: "印欧语系 · 日耳曼语族", r1_ru: "印欧语系 · 斯拉夫语族",
+    r2_l: "文字",
+    r2_zh: "汉字（表意文字）", r2_en: "拉丁字母（26 个）", r2_ru: "西里尔字母（33 个）",
+    r3_l: "声调",
+    r3_zh: "有，4 个声调", r3_en: "无", r3_ru: "无，但重音重要",
+    r4_l: "语法",
+    r4_zh: "无格变化，语序为主", r4_en: "屈折较少，语序为主", r4_ru: "6 个格，屈折丰富",
+    r5_l: "使用人口",
+    r5_zh: "约 11 亿", r5_en: "约 15 亿（含第二语言）", r5_ru: "约 2.5 亿",
+
+    footer_quote: "“多掌握一门语言，就多拥有一个世界。”",
+    footer_note: "语言漫游 · 一个关于语言起源与特点的小站"
+  },
+
+  en: {
+    page_title: "Lingua Atlas · Chinese, English, Russian",
+    brand: "Lingua Atlas",
+    hero_badge: "Three languages · Three worldviews",
+    hero_title: "Chinese, English and Russian up close",
+    hero_intro: "Language is more than a tool for communication — it carries history, patterns of thought and cultural memory. Let's look at the origins and features of these three major languages.",
+
+    card1_title: "Chinese",
+    card1_tag: "Sino-Tibetan · Logographic",
+    card1_origin_h: "Origins",
+    card1_origin: "Chinese belongs to the Sino-Tibetan family and is one of the most widely spoken languages in the world. Its writing system goes back more than 3,000 years to the oracle bone script of the Shang dynasty, making it one of the oldest scripts still in use. The modern standard is Mandarin, based on the Beijing pronunciation.",
+    card1_feat_h: "Features",
+    card1_f1: "A tonal language: Mandarin has four tones, and a different tone gives a different meaning.",
+    card1_f2: "Characters are logographic — one syllable, one meaning — and words are not separated by spaces.",
+    card1_f3: "Little inflection; grammar relies mainly on word order and function words.",
+    card1_f4: "Rich in measure words, e.g. 一本书 (a book), 一匹马 (a horse), 一条河 (a river).",
+
+    card2_title: "English",
+    card2_tag: "Indo-European · Germanic",
+    card2_origin_h: "Origins",
+    card2_origin: "English belongs to the Germanic branch of the Indo-European family and grew out of dialects brought to Britain in the 5th century by Anglo-Saxon and other Germanic settlers. After the Norman Conquest of 1066, a large number of French and Latin words entered the language, giving English its exceptionally layered vocabulary.",
+    card2_feat_h: "Features",
+    card2_f1: "Written with the 26 letters of the Latin alphabet, though spelling and pronunciation do not always match.",
+    card2_f2: "Word order is fairly fixed: subject–verb–object is the basic pattern.",
+    card2_f3: "Verbs carry tense, aspect and voice; nouns have plurals and a possessive form.",
+    card2_f4: "Heavily enriched by loanwords from French, Latin and Greek; today it is the world's most widely used second language.",
+
+    card3_title: "Russian",
+    card3_tag: "Indo-European · Slavic",
+    card3_origin_h: "Origins",
+    card3_origin: "Russian belongs to the East Slavic branch of the Slavic languages within the Indo-European family, descending from Old East Slavic, the language of Kievan Rus'. It is written in the Cyrillic alphabet, which took shape in the 9th–10th centuries and gradually developed into its modern form through later orthographic reforms.",
+    card3_feat_h: "Features",
+    card3_f1: "Nouns, adjectives and pronouns have six cases; grammatical relations are shown mainly by word endings.",
+    card3_f2: "Verbs strictly distinguish perfective and imperfective aspect — a core feature of Russian.",
+    card3_f3: "The Cyrillic alphabet has 33 letters, some of which look like Latin letters but are pronounced differently.",
+    card3_f4: "Stress is free and mobile, and it affects how vowels are actually pronounced.",
+
+    table_h: "The three languages side by side",
+    table_sub: "From language family and script to grammar — where they differ.",
+    th_item: "Item", th_zh: "Chinese", th_en: "English", th_ru: "Russian",
+    r1_l: "Family",
+    r1_zh: "Sino-Tibetan", r1_en: "Indo-European · Germanic", r1_ru: "Indo-European · Slavic",
+    r2_l: "Script",
+    r2_zh: "Chinese characters (logographic)", r2_en: "Latin alphabet (26 letters)", r2_ru: "Cyrillic alphabet (33 letters)",
+    r3_l: "Tone",
+    r3_zh: "Yes — four tones", r3_en: "No", r3_ru: "No — but stress matters",
+    r4_l: "Grammar",
+    r4_zh: "No case system; word order does the work", r4_en: "Little inflection; word order does the work", r4_ru: "Six cases; rich inflection",
+    r5_l: "Speakers",
+    r5_zh: "~1.1 billion", r5_en: "~1.5 billion (incl. L2 speakers)", r5_ru: "~250 million",
+
+    footer_quote: "“To learn another language is to possess one more world.”",
+    footer_note: "Lingua Atlas — a small site about where languages come from and how they work"
+  },
+
+  ru: {
+    page_title: "Атлас языков · китайский, английский, русский",
+    brand: "Атлас языков",
+    hero_badge: "Три языка · три картины мира",
+    hero_title: "Китайский, английский и русский — ближе",
+    hero_intro: "Язык — это не только средство общения: в нём хранятся история, способ мышления и культурная память. Познакомимся с происхождением и особенностями этих трёх великих языков.",
+
+    card1_title: "Китайский язык",
+    card1_tag: "Сино-тибетская семья · Иероглифика",
+    card1_origin_h: "Происхождение",
+    card1_origin: "Китайский язык относится к сино-тибетской семье и является одним из самых распространённых языков мира. Его письменность восходит к гадательным надписям на костях эпохи Шан, созданным более 3000 лет назад, — это одна из древнейших систем письма, используемых до сих пор. Современная литературная норма — путунхуа, основанная на пекинском произношении.",
+    card1_feat_h: "Особенности",
+    card1_f1: "Тональный язык: в путунхуа четыре тона, и от тона зависит значение слова.",
+    card1_f2: "Иероглифы передают значение: один слог — одно значение; слова не разделяются пробелами.",
+    card1_f3: "Почти нет словоизменения: грамматика опирается на порядок слов и служебные слова.",
+    card1_f4: "Много счётных слов: 一本书 (одна книга), 一匹马 (одна лошадь), 一条河 (одна река).",
+
+    card2_title: "Английский язык",
+    card2_tag: "Индоевропейская семья · Германская группа",
+    card2_origin_h: "Происхождение",
+    card2_origin: "Английский язык относится к германской группе индоевропейской семьи и вырос из диалектов, принесённых в Британию в V веке англосаксами и другими германскими племенами. После нормандского завоевания 1066 года в язык вошло множество французских и латинских слов, что и создало его необычайно многослойный словарный состав.",
+    card2_feat_h: "Особенности",
+    card2_f1: "Использует 26 букв латинского алфавита, но написание и произношение совпадают не всегда.",
+    card2_f2: "Порядок слов довольно фиксированный: основа предложения — подлежащее–сказуемое–дополнение.",
+    card2_f3: "Глагол имеет время, вид и залог; существительные — число и притяжательную форму.",
+    card2_f4: "Огромное количество заимствований из французского, латыни и греческого; сегодня это самый распространённый второй язык в мире.",
+
+    card3_title: "Русский язык",
+    card3_tag: "Индоевропейская семья · Славянская группа",
+    card3_origin_h: "Происхождение",
+    card3_origin: "Русский язык принадлежит к восточнославянской ветви славянских языков индоевропейской семьи и восходит к древнерусскому языку эпохи Киевской Руси. Он пишется кириллицей: эта азбука сложилась в IX–X веках и постепенно приобрела современный вид в ходе позднейших реформ письменности.",
+    card3_feat_h: "Особенности",
+    card3_f1: "Существительные, прилагательные и местоимения имеют шесть падежей; грамматические связи выражаются окончаниями.",
+    card3_f2: "Глагол строго различает совершенный и несовершенный вид — одна из ключевых черт русского языка.",
+    card3_f3: "В кириллице 33 буквы; некоторые из них похожи на латинские, но читаются иначе.",
+    card3_f4: "Ударение свободное и подвижное, и от него зависит произношение гласных.",
+
+    table_h: "Три языка в сравнении",
+    table_sub: "От языковой семьи и письменности до грамматики — в чём сходство и различие.",
+    th_item: "Параметр", th_zh: "Китайский", th_en: "Английский", th_ru: "Русский",
+    r1_l: "Семья",
+    r1_zh: "Сино-тибетская", r1_en: "Индоевропейская · германская", r1_ru: "Индоевропейская · славянская",
+    r2_l: "Письменность",
+    r2_zh: "Иероглифы (идеография)", r2_en: "Латинский алфавит (26 букв)", r2_ru: "Кириллица (33 буквы)",
+    r3_l: "Тон",
+    r3_zh: "Есть, 4 тона", r3_en: "Нет", r3_ru: "Нет, но важно ударение",
+    r4_l: "Грамматика",
+    r4_zh: "Нет падежей; главное — порядок слов", r4_en: "Мало флексий; главное — порядок слов", r4_ru: "6 падежей; богатая флексия",
+    r5_l: "Носители",
+    r5_zh: "≈ 1,1 млрд", r5_en: "≈ 1,5 млрд (со вторым языком)", r5_ru: "≈ 250 млн",
+
+    footer_quote: "«Выучить ещё один язык — значит получить ещё один мир».",
+    footer_note: "Атлас языков — небольшой сайт о происхождении и особенностях языков"
   }
+};
 
-  // 扫描并替换页面上的文本 / 属性
-  function applyI18n(root = document) {
-    root.querySelectorAll('[data-i18n]').forEach(el => {
-      let vars = null;
-      try { vars = el.dataset.i18nVars ? JSON.parse(el.dataset.i18nVars) : null; } catch (e) {}
-      el.textContent = t(el.dataset.i18n, vars);
-    });
+/* ====== 语言切换逻辑 ====== */
+const HTML_LANG = { zh: "zh-CN", en: "en", ru: "ru" };
+const buttons = document.querySelectorAll(".lang-switch button");
+let currentLang = "zh";
 
-    // 富文本（含 <br>、<a> 等），词条是可信内容时才用
-    root.querySelectorAll('[data-i18n-html]').forEach(el => {
-      el.innerHTML = t(el.dataset.i18nHtml);
-    });
+function applyLanguage(lang){
+  const dict = I18N[lang];
+  if(!dict) return;
+  currentLang = lang;
 
-    // 属性翻译：data-i18n-attr="placeholder:key,title:key2"
-    root.querySelectorAll('[data-i18n-attr]').forEach(el => {
-      el.dataset.i18nAttr.split(',').forEach(pair => {
-        const [attr, key] = pair.split(':').map(s => s && s.trim());
-        if (attr && key) el.setAttribute(attr, t(key));
-      });
-    });
-  }
-
-  // 切换语言
-  function setLang(lang) {
-    if (!messages[lang]) lang = FALLBACK;
-    currentLang = lang;
-
-    document.documentElement.lang = lang;              // 无障碍 + SEO
-    localStorage.setItem(STORAGE_KEY, lang);
-    applyI18n();
-
-    const sel = document.getElementById('langSwitcher');
-    if (sel) sel.value = lang;
-
-    // 让其他模块（如图表、日期格式化）能感知切换
-    document.dispatchEvent(new CustomEvent('langchange', { detail: { lang } }));
-  }
-
-  // 初始语言：已保存 > 浏览器语言 > 兜底
-  function detectLang() {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved && messages[saved]) return saved;
-
-    const nav = navigator.language || FALLBACK;
-    if (messages[nav]) return nav;
-    const short = nav.split('-')[0];
-    return Object.keys(messages).find(k => k.split('-')[0] === short) || FALLBACK;
-  }
-
-  /* ============ 3. 初始化 ============ */
-  document.getElementById('langSwitcher').addEventListener('change', e => {
-    setLang(e.target.value);
+  // 替换所有带 data-i18n 的节点文本
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    const key = el.getAttribute("data-i18n");
+    const value = dict[key];
+    if(value !== undefined) el.innerHTML = value;
   });
 
-  setLang(detectLang());
-  </script>
+  // 更新标题与 html lang 属性
+  document.title = dict.page_title;
+  document.documentElement.setAttribute("lang", HTML_LANG[lang] || lang);
+
+  // 按钮高亮
+  buttons.forEach(btn => btn.classList.toggle("active", btn.dataset.lang === lang));
+
+  // 切换动画
+  document.querySelector("main").classList.remove("fade");
+  void document.querySelector("main").offsetWidth;
+  document.querySelector("main").classList.add("fade");
+
+  try { localStorage.setItem("site-lang", lang); } catch(e) {}
+}
+
+buttons.forEach(btn => {
+  btn.addEventListener("click", () => applyLanguage(btn.dataset.lang));
+});
+
+/* 初始化：读取本地偏好，或根据浏览器语言自动选择 */
+(function init(){
+  let saved = null;
+  try { saved = localStorage.getItem("site-lang"); } catch(e) {}
+
+  let lang = saved;
+  if(!lang){
+    const nav = (navigator.language || "zh").toLowerCase();
+    if(nav.startsWith("ru")) lang = "ru";
+    else if(nav.startsWith("zh")) lang = "zh";
+    else lang = "en";
+  }
+  if(!I18N[lang]) lang = "zh";
+  applyLanguage(lang);
+})();
+</script>
 </body>
 </html>
