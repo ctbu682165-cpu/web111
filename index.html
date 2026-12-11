@@ -3,510 +3,825 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>语言漫游 · 汉语 英语 俄语</title>
+<title>ShopLite · 精选好物</title>
 <style>
-  :root{
-    --bg:#f5f7fb;
-    --ink:#161b29;
-    --muted:#5b6480;
-    --line:#e4e8f2;
-    --zh:#d94f3d;
-    --en:#2f6fed;
-    --ru:#6c4fd8;
-    --radius:18px;
-  }
-  *{box-sizing:border-box;}
-  html{scroll-behavior:smooth;}
-  body{
-    margin:0;
-    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB",
-                "Microsoft YaHei","Noto Sans SC",Roboto,Arial,sans-serif;
-    color:var(--ink);
-    line-height:1.75;
-    background:
-      radial-gradient(900px 500px at 12% -10%, #e7edff 0%, transparent 60%),
-      radial-gradient(800px 500px at 100% 0%, #fdeee9 0%, transparent 55%),
-      var(--bg);
-    -webkit-font-smoothing:antialiased;
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --primary: #4f46e5;
+    --primary-dark: #4338ca;
+    --ink: #14142b;
+    --muted: #6b7280;
+    --bg: #f6f7fb;
+    --card: #ffffff;
+    --border: #e8e8f0;
+    --radius: 16px;
+    --shadow: 0 4px 24px rgba(20, 20, 43, .07);
   }
 
-  /* ---------- 顶部导航 ---------- */
-  header{
-    position:sticky;top:0;z-index:50;
-    backdrop-filter:blur(14px);
-    -webkit-backdrop-filter:blur(14px);
-    background:rgba(255,255,255,.78);
-    border-bottom:1px solid var(--line);
-  }
-  .nav{
-    max-width:1080px;margin:0 auto;padding:12px 22px;
-    display:flex;align-items:center;justify-content:space-between;gap:16px;
-  }
-  .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.02rem;letter-spacing:.2px;}
-  .brand .dot{
-    width:26px;height:26px;border-radius:9px;
-    background:linear-gradient(135deg,var(--zh),var(--en) 55%,var(--ru));
-    box-shadow:0 4px 12px rgba(47,111,237,.35);
-  }
-  .lang-switch{
-    display:flex;gap:6px;background:#fff;border:1px solid var(--line);
-    padding:4px;border-radius:999px;box-shadow:0 2px 10px rgba(22,27,41,.05);
-  }
-  .lang-switch button{
-    border:0;background:transparent;cursor:pointer;font:inherit;
-    font-size:.86rem;font-weight:600;padding:7px 15px;border-radius:999px;
-    color:var(--muted);transition:all .22s ease;white-space:nowrap;
-  }
-  .lang-switch button:hover{color:var(--ink);}
-  .lang-switch button.active{
-    background:linear-gradient(135deg,#3a6df0,#6c4fd8);
-    color:#fff;box-shadow:0 4px 12px rgba(58,109,240,.32);
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "PingFang SC",
+                 "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
   }
 
-  /* ---------- 主区域 ---------- */
-  main{max-width:1080px;margin:0 auto;padding:0 22px;}
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 20px; }
 
-  .hero{padding:74px 0 46px;text-align:center;max-width:780px;margin:0 auto;}
-  .hero .badge{
-    display:inline-block;font-size:.78rem;font-weight:700;letter-spacing:.14em;
-    text-transform:uppercase;color:var(--en);background:#eaf0ff;
-    padding:6px 15px;border-radius:999px;margin-bottom:20px;
+  /* ============ Header ============ */
+  .header {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(255, 255, 255, .88);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
   }
-  .hero h1{
-    font-size:clamp(1.9rem,4.4vw,3rem);line-height:1.22;
-    margin:0 0 16px;letter-spacing:-.5px;
+  .header-inner {
+    display: flex; align-items: center; gap: 24px; height: 68px;
   }
-  .hero p{margin:0;color:var(--muted);font-size:1.06rem;}
+  .logo {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 20px; font-weight: 800; color: var(--ink);
+    text-decoration: none; white-space: nowrap;
+  }
+  .nav { display: flex; gap: 4px; margin-left: auto; }
+  .nav a {
+    text-decoration: none; color: var(--muted);
+    font-size: 14.5px; font-weight: 500;
+    padding: 8px 14px; border-radius: 10px;
+    transition: .2s;
+  }
+  .nav a:hover { color: var(--primary); background: #eef2ff; }
 
-  /* ---------- 语言卡片 ---------- */
-  .cards{
-    display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));
-    gap:22px;padding-bottom:8px;
+  .header-actions { display: flex; align-items: center; gap: 12px; }
+
+  .lang-switch {
+    display: flex; gap: 2px; padding: 3px;
+    background: #fff; border: 1px solid var(--border);
+    border-radius: 999px;
   }
-  .card{
-    background:#fff;border:1px solid var(--line);border-radius:var(--radius);
-    padding:26px 24px 24px;position:relative;overflow:hidden;
-    box-shadow:0 10px 30px -18px rgba(22,27,41,.35);
-    transition:transform .28s ease, box-shadow .28s ease;
+  .lang-switch button {
+    font-family: inherit; font-size: 13px; font-weight: 600;
+    padding: 5px 12px; border: 0; border-radius: 999px;
+    background: transparent; color: var(--muted);
+    cursor: pointer; transition: .2s;
   }
-  .card:hover{transform:translateY(-5px);box-shadow:0 24px 46px -24px rgba(22,27,41,.48);}
-  .card::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:var(--c);}
-  .glyph{
-    width:54px;height:54px;border-radius:16px;display:grid;place-items:center;
-    font-size:1.5rem;font-weight:800;color:#fff;background:var(--c);
-    box-shadow:0 12px 24px -12px var(--c);margin-bottom:16px;
-  }
-  .card h2{font-size:1.3rem;margin:0 0 6px;line-height:1.3;}
-  .card .tag{
-    display:block;font-size:.76rem;font-weight:700;color:var(--c);
-    letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px;
-  }
-  .card h3{
-    font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;
-    color:var(--muted);margin:24px 0 10px;display:flex;align-items:center;gap:10px;
-  }
-  .card h3::after{content:"";flex:1;height:1px;background:var(--line);}
-  .card p{margin:0;color:#39415a;font-size:.95rem;}
-  .card ul{margin:0;padding:0;list-style:none;display:grid;gap:9px;}
-  .card li{position:relative;padding-left:20px;font-size:.94rem;color:#39415a;}
-  .card li::before{
-    content:"";position:absolute;left:3px;top:.62em;
-    width:7px;height:7px;border-radius:50%;background:var(--c);opacity:.8;
+  .lang-switch button:hover:not(.active) { background: #f0f0f8; color: var(--ink); }
+  .lang-switch button.active {
+    background: var(--primary); color: #fff;
+    box-shadow: 0 2px 8px rgba(79, 70, 229, .35);
   }
 
-  /* ---------- 对比表格 ---------- */
-  .section-title{text-align:center;margin:64px auto 26px;max-width:700px;}
-  .section-title h2{font-size:clamp(1.4rem,2.6vw,1.9rem);margin:0 0 10px;letter-spacing:-.3px;}
-  .section-title p{margin:0;color:var(--muted);font-size:.98rem;}
-
-  .table-wrap{
-    overflow-x:auto;border-radius:var(--radius);border:1px solid var(--line);
-    background:#fff;box-shadow:0 16px 44px -28px rgba(22,27,41,.55);
+  .cart-btn {
+    position: relative; width: 42px; height: 42px;
+    display: grid; place-items: center;
+    font-size: 18px; cursor: pointer;
+    background: #fff; border: 1px solid var(--border);
+    border-radius: 12px; transition: .2s;
   }
-  table{border-collapse:collapse;width:100%;min-width:640px;font-size:.93rem;}
-  th,td{padding:15px 18px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top;}
-  thead th{
-    background:#f7f9ff;font-size:.78rem;letter-spacing:.08em;
-    text-transform:uppercase;color:var(--muted);font-weight:700;
+  .cart-btn:hover { border-color: var(--primary); background: #eef2ff; }
+  .cart-count {
+    position: absolute; top: -6px; right: -6px;
+    min-width: 19px; height: 19px; padding: 0 5px;
+    display: none; place-items: center;
+    font-size: 11px; font-weight: 700; color: #fff;
+    background: #ef4444; border-radius: 999px;
   }
-  thead th:nth-child(2){color:var(--zh);}
-  thead th:nth-child(3){color:var(--en);}
-  thead th:nth-child(4){color:var(--ru);}
-  tbody tr:last-child td{border-bottom:0;}
-  tbody tr:hover{background:#fafbff;}
-  td:first-child{font-weight:700;color:var(--ink);white-space:nowrap;}
-
-  /* ---------- 页脚 ---------- */
-  footer{
-    margin-top:68px;padding:36px 22px 52px;border-top:1px solid var(--line);
-    text-align:center;color:var(--muted);font-size:.9rem;
+  .cart-count.show { display: grid; }
+  .cart-count.pop { animation: pop .35s ease; }
+  @keyframes pop {
+    0% { transform: scale(1); }
+    45% { transform: scale(1.45); }
+    100% { transform: scale(1); }
   }
-  footer .quote{font-size:1.05rem;color:var(--ink);font-weight:600;margin-bottom:8px;}
 
-  /* 语言切换时的淡入效果 */
-  .fade{animation:fadeIn .35s ease;}
-  @keyframes fadeIn{from{opacity:.25;transform:translateY(4px);}to{opacity:1;transform:none;}}
+  /* ============ Hero ============ */
+  .hero {
+    position: relative; overflow: hidden;
+    padding: 84px 0 96px; text-align: center; color: #fff;
+    background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 55%, #9333ea 100%);
+  }
+  .hero::before, .hero::after {
+    content: ""; position: absolute; border-radius: 50%;
+    background: rgba(255, 255, 255, .09);
+  }
+  .hero::before { width: 420px; height: 420px; top: -180px; left: -120px; }
+  .hero::after { width: 340px; height: 340px; bottom: -190px; right: -80px; }
 
-  @media (max-width:560px){
-    .nav{padding:10px 16px;flex-direction:column;align-items:stretch;gap:10px;}
-    .brand{justify-content:center;}
-    .lang-switch{justify-content:center;}
-    main{padding:0 16px;}
-    .hero{padding:52px 0 36px;}
-    th,td{padding:12px 14px;}
+  .hero-inner { position: relative; z-index: 1; }
+  .hero .badge {
+    display: inline-block; margin-bottom: 20px;
+    padding: 6px 16px; font-size: 13px; font-weight: 600;
+    background: rgba(255, 255, 255, .18);
+    border: 1px solid rgba(255, 255, 255, .3);
+    border-radius: 999px;
+  }
+  .hero h1 {
+    max-width: 780px; margin: 0 auto 18px;
+    font-size: clamp(28px, 4.4vw, 48px);
+    line-height: 1.18; font-weight: 800; letter-spacing: -.6px;
+  }
+  .hero p {
+    max-width: 620px; margin: 0 auto 34px;
+    font-size: 17px; color: rgba(255, 255, 255, .88);
+  }
+
+  .btn {
+    font-family: inherit; font-weight: 600; cursor: pointer;
+    border: 0; border-radius: 12px; transition: .22s;
+  }
+  .btn-hero {
+    padding: 14px 36px; font-size: 15px;
+    background: #fff; color: var(--primary);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .22);
+  }
+  .btn-hero:hover { transform: translateY(-2px); box-shadow: 0 14px 36px rgba(0, 0, 0, .3); }
+
+  .btn-primary {
+    width: 100%; padding: 13px 26px; font-size: 15px;
+    background: var(--primary); color: #fff;
+  }
+  .btn-primary:hover { background: var(--primary-dark); }
+
+  /* ============ Products ============ */
+  .section { padding: 72px 0; scroll-margin-top: 80px; }
+  .section-head { text-align: center; margin-bottom: 42px; }
+  .section-head h2 { font-size: clamp(24px, 3vw, 32px); font-weight: 800; letter-spacing: -.4px; }
+  .section-head p { color: var(--muted); font-size: 15px; margin-top: 6px; }
+
+  .grid {
+    display: grid; gap: 22px;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  }
+
+  .card {
+    display: flex; flex-direction: column;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); overflow: hidden;
+    box-shadow: var(--shadow);
+    transition: transform .25s, box-shadow .25s;
+    animation: fadeUp .45s both;
+  }
+  .card:hover { transform: translateY(-5px); box-shadow: 0 16px 42px rgba(20, 20, 43, .13); }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .card-img {
+    height: 168px; display: grid; place-items: center;
+    font-size: 62px; line-height: 1;
+  }
+  .card-body { display: flex; flex-direction: column; flex: 1; padding: 18px; }
+  .card-title { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+  .card-desc { font-size: 13px; color: var(--muted); flex: 1; }
+  .card-foot {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; margin-top: 16px;
+  }
+  .price { display: flex; align-items: baseline; gap: 7px; }
+  .price-now { font-size: 19px; font-weight: 800; color: var(--primary); }
+  .price-old { font-size: 13px; color: #a1a1b5; text-decoration: line-through; }
+
+  .btn-add {
+    padding: 9px 15px; font-size: 13px;
+    background: var(--primary); color: #fff; border-radius: 10px;
+    white-space: nowrap;
+  }
+  .btn-add:hover { background: var(--primary-dark); transform: translateY(-1px); }
+
+  /* ============ Features ============ */
+  .features { background: #fff; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .features-title { text-align: center; font-size: 26px; font-weight: 800; margin-bottom: 40px; }
+  .features-grid {
+    display: grid; gap: 20px;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  }
+  .feature {
+    padding: 28px 24px; text-align: center;
+    background: var(--bg); border-radius: var(--radius);
+    border: 1px solid var(--border);
+  }
+  .feature-icon { font-size: 34px; margin-bottom: 12px; }
+  .feature h3 { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+  .feature p { font-size: 14px; color: var(--muted); }
+
+  /* ============ Footer ============ */
+  .footer { padding: 48px 0 28px; background: var(--ink); color: #c7c7d6; }
+  .footer-top {
+    display: flex; flex-wrap: wrap; gap: 32px;
+    justify-content: space-between; padding-bottom: 28px;
+    border-bottom: 1px solid rgba(255, 255, 255, .1);
+  }
+  .footer .logo { color: #fff; font-size: 19px; }
+  .footer-brand p { font-size: 14px; margin-top: 8px; max-width: 340px; }
+  .footer-bottom { padding-top: 22px; font-size: 13px; color: #8e8ea8; }
+
+  /* ============ Cart Drawer ============ */
+  .overlay {
+    position: fixed; inset: 0; z-index: 90;
+    background: rgba(20, 20, 43, .45);
+    opacity: 0; pointer-events: none; transition: opacity .3s;
+  }
+  .overlay.show { opacity: 1; pointer-events: auto; }
+
+  .cart-drawer {
+    position: fixed; top: 0; right: 0; z-index: 100;
+    width: min(400px, 100%); height: 100%;
+    display: flex; flex-direction: column;
+    background: #fff; box-shadow: -10px 0 44px rgba(0, 0, 0, .18);
+    transform: translateX(100%);
+    transition: transform .32s cubic-bezier(.4, 0, .2, 1);
+  }
+  .cart-drawer.open { transform: translateX(0); }
+
+  .cart-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 20px; border-bottom: 1px solid var(--border);
+  }
+  .cart-head h3 { font-size: 17px; font-weight: 700; }
+  .close-btn {
+    width: 34px; height: 34px; display: grid; place-items: center;
+    font-size: 15px; color: var(--muted); cursor: pointer;
+    background: transparent; border: 0; border-radius: 9px;
+  }
+  .close-btn:hover { background: #f0f0f8; color: var(--ink); }
+
+  .cart-body { flex: 1; overflow-y: auto; padding: 6px 20px; }
+
+  .cart-empty { text-align: center; padding: 74px 20px; color: var(--muted); }
+  .cart-empty .empty-icon { font-size: 52px; opacity: .45; margin-bottom: 14px; }
+  .cart-empty p { font-weight: 600; color: var(--ink); margin-bottom: 4px; }
+  .cart-empty span { font-size: 14px; }
+
+  .cart-item {
+    display: flex; gap: 12px; align-items: flex-start;
+    padding: 16px 0; border-bottom: 1px solid var(--border);
+  }
+  .cart-item-img {
+    flex-shrink: 0; width: 56px; height: 56px;
+    display: grid; place-items: center; font-size: 26px;
+    background: #eef2ff; border-radius: 12px;
+  }
+  .cart-item-info { flex: 1; min-width: 0; }
+  .cart-item-info h4 {
+    font-size: 14px; font-weight: 600;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .cart-item-price { font-size: 12px; color: var(--muted); }
+  .qty-controls { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
+  .qty-btn {
+    width: 26px; height: 26px; display: grid; place-items: center;
+    font-size: 14px; line-height: 1; cursor: pointer;
+    background: #fff; border: 1px solid var(--border); border-radius: 8px;
+    color: var(--ink); transition: .18s;
+  }
+  .qty-btn:hover { border-color: var(--primary); color: var(--primary); }
+  .qty-num { min-width: 20px; text-align: center; font-size: 13px; font-weight: 600; }
+  .remove-btn {
+    margin-left: 4px; font-size: 13px; cursor: pointer;
+    background: transparent; border: 0; color: #b0b0c4;
+  }
+  .remove-btn:hover { color: #ef4444; }
+  .cart-item-subtotal { font-size: 14px; font-weight: 700; white-space: nowrap; }
+
+  .cart-foot { padding: 18px 20px 22px; border-top: 1px solid var(--border); }
+  .total-row {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 14px; font-size: 15px;
+  }
+  .total-row strong { font-size: 21px; font-weight: 800; color: var(--primary); }
+
+  /* ============ Toast ============ */
+  .toast {
+    position: fixed; left: 50%; bottom: 28px; z-index: 200;
+    padding: 12px 24px; font-size: 14px; color: #fff;
+    background: var(--ink); border-radius: 12px;
+    opacity: 0; transform: translate(-50%, 18px);
+    pointer-events: none; transition: .3s;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .25);
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  /* ============ Responsive ============ */
+  @media (max-width: 860px) {
+    .nav { display: none; }
+    .header-inner { justify-content: space-between; }
+    .header-actions { margin-left: auto; }
+  }
+  @media (max-width: 560px) {
+    .hero { padding: 60px 0 70px; }
+    .section { padding: 52px 0; }
+    .lang-switch button { padding: 5px 9px; font-size: 12px; }
+    .logo span { display: none; }
   }
 </style>
 </head>
 <body>
 
-<header>
-  <div class="nav">
-    <div class="brand"><span class="dot"></span><span data-i18n="brand">语言漫游</span></div>
-    <div class="lang-switch" role="group" aria-label="Language switch">
-      <button type="button" data-lang="zh" class="active">中文</button>
-      <button type="button" data-lang="en">English</button>
-      <button type="button" data-lang="ru">Русский</button>
+<!-- ============ Header ============ -->
+<header class="header">
+  <div class="container header-inner">
+    <a href="#home" class="logo">🛍️ <span>ShopLite</span></a>
+
+    <nav class="nav">
+      <a href="#home" data-i18n="nav.home">首页</a>
+      <a href="#products" data-i18n="nav.products">商品</a>
+      <a href="#about" data-i18n="nav.about">关于我们</a>
+      <a href="#contact" data-i18n="nav.contact">联系我们</a>
+    </nav>
+
+    <div class="header-actions">
+      <div class="lang-switch" id="langSwitch">
+        <button data-lang="zh" class="active">中文</button>
+        <button data-lang="en">EN</button>
+        <button data-lang="ru">RU</button>
+      </div>
+      <button class="cart-btn" id="cartBtn" aria-label="cart">
+        🛒<span class="cart-count" id="cartCount">0</span>
+      </button>
     </div>
   </div>
 </header>
 
-<main>
-  <!-- 首屏 -->
-  <section class="hero">
-    <span class="badge" data-i18n="hero_badge">三种语言 · 三种世界观</span>
-    <h1 data-i18n="hero_title">走近汉语、英语与俄语</h1>
-    <p data-i18n="hero_intro">语言不只是交流的工具……</p>
-  </section>
+<!-- ============ Hero ============ -->
+<section class="hero" id="home">
+  <div class="container hero-inner">
+    <div class="badge" data-i18n="hero.badge">限时优惠 · 全场包邮</div>
+    <h1 data-i18n="hero.title">精选好物，全球配送</h1>
+    <p data-i18n="hero.subtitle">中 · 英 · 俄 三语购物体验，精选优质商品，随时随地轻松下单。</p>
+    <a href="#products" class="btn btn-hero" data-i18n="hero.cta">立即选购</a>
+  </div>
+</section>
 
-  <!-- 三张语言卡片 -->
-  <section class="cards">
-    <!-- 汉语 -->
-    <article class="card" style="--c:var(--zh)">
-      <div class="glyph">汉</div>
-      <h2 data-i18n="card1_title">汉语</h2>
-      <span class="tag" data-i18n="card1_tag">汉藏语系 · 表意文字</span>
-      <h3 data-i18n="card1_origin_h">起源</h3>
-      <p data-i18n="card1_origin"></p>
-      <h3 data-i18n="card1_feat_h">特点</h3>
-      <ul>
-        <li data-i18n="card1_f1"></li>
-        <li data-i18n="card1_f2"></li>
-        <li data-i18n="card1_f3"></li>
-        <li data-i18n="card1_f4"></li>
-      </ul>
-    </article>
-
-    <!-- 英语 -->
-    <article class="card" style="--c:var(--en)">
-      <div class="glyph">A</div>
-      <h2 data-i18n="card2_title">英语</h2>
-      <span class="tag" data-i18n="card2_tag">印欧语系 · 日耳曼语族</span>
-      <h3 data-i18n="card2_origin_h">起源</h3>
-      <p data-i18n="card2_origin"></p>
-      <h3 data-i18n="card2_feat_h">特点</h3>
-      <ul>
-        <li data-i18n="card2_f1"></li>
-        <li data-i18n="card2_f2"></li>
-        <li data-i18n="card2_f3"></li>
-        <li data-i18n="card2_f4"></li>
-      </ul>
-    </article>
-
-    <!-- 俄语 -->
-    <article class="card" style="--c:var(--ru)">
-      <div class="glyph">Я</div>
-      <h2 data-i18n="card3_title">俄语</h2>
-      <span class="tag" data-i18n="card3_tag">印欧语系 · 斯拉夫语族</span>
-      <h3 data-i18n="card3_origin_h">起源</h3>
-      <p data-i18n="card3_origin"></p>
-      <h3 data-i18n="card3_feat_h">特点</h3>
-      <ul>
-        <li data-i18n="card3_f1"></li>
-        <li data-i18n="card3_f2"></li>
-        <li data-i18n="card3_f3"></li>
-        <li data-i18n="card3_f4"></li>
-      </ul>
-    </article>
-  </section>
-
-  <!-- 对比表格 -->
-  <section>
-    <div class="section-title">
-      <h2 data-i18n="table_h">三种语言对比一览</h2>
-      <p data-i18n="table_sub">从语系、文字到语法，看看它们的异同。</p>
+<!-- ============ Products ============ -->
+<section class="section" id="products">
+  <div class="container">
+    <div class="section-head">
+      <h2 data-i18n="products.title">热销商品</h2>
+      <p data-i18n="products.subtitle">全场包邮 · 7天无理由退换</p>
     </div>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th data-i18n="th_item">项目</th>
-            <th data-i18n="th_zh">汉语</th>
-            <th data-i18n="th_en">英语</th>
-            <th data-i18n="th_ru">俄语</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td data-i18n="r1_l">语系</td>
-            <td data-i18n="r1_zh"></td>
-            <td data-i18n="r1_en"></td>
-            <td data-i18n="r1_ru"></td>
-          </tr>
-          <tr>
-            <td data-i18n="r2_l">文字</td>
-            <td data-i18n="r2_zh"></td>
-            <td data-i18n="r2_en"></td>
-            <td data-i18n="r2_ru"></td>
-          </tr>
-          <tr>
-            <td data-i18n="r3_l">声调</td>
-            <td data-i18n="r3_zh"></td>
-            <td data-i18n="r3_en"></td>
-            <td data-i18n="r3_ru"></td>
-          </tr>
-          <tr>
-            <td data-i18n="r4_l">语法</td>
-            <td data-i18n="r4_zh"></td>
-            <td data-i18n="r4_en"></td>
-            <td data-i18n="r4_ru"></td>
-          </tr>
-          <tr>
-            <td data-i18n="r5_l">使用人口</td>
-            <td data-i18n="r5_zh"></td>
-            <td data-i18n="r5_en"></td>
-            <td data-i18n="r5_ru"></td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
-</main>
+    <div class="grid" id="productGrid"></div>
+  </div>
+</section>
 
-<footer>
-  <div class="quote" data-i18n="footer_quote"></div>
-  <div data-i18n="footer_note"></div>
+<!-- ============ Features ============ -->
+<section class="section features" id="about">
+  <div class="container">
+    <h2 class="features-title" data-i18n="features.title">为什么选择我们</h2>
+    <div class="features-grid">
+      <div class="feature">
+        <div class="feature-icon">🚚</div>
+        <h3 data-i18n="feature.ship.title">全球配送</h3>
+        <p data-i18n="feature.ship.desc">覆盖 60+ 国家与地区，快速送达。</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">🔒</div>
+        <h3 data-i18n="feature.pay.title">安全支付</h3>
+        <p data-i18n="feature.pay.desc">加密支付通道，多重保障资金安全。</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">💬</div>
+        <h3 data-i18n="feature.support.title">多语言客服</h3>
+        <p data-i18n="feature.support.desc">中文 / English / Русский 全天候在线。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Footer ============ -->
+<footer class="footer" id="contact">
+  <div class="container">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <div class="logo">🛍️ ShopLite</div>
+        <p data-i18n="footer.tagline">用三种语言，服务全球顾客</p>
+      </div>
+      <div class="footer-brand">
+        <div class="logo" style="font-size:15px">✉️ hello@shoplite.demo</div>
+        <p>+86 400-000-0000 · +7 800 000-00-00</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      © 2025 ShopLite. <span data-i18n="footer.rights">保留所有权利。</span>
+    </div>
+  </div>
 </footer>
 
+<!-- ============ Cart Drawer ============ -->
+<div class="overlay" id="overlay"></div>
+<aside class="cart-drawer" id="cartDrawer">
+  <div class="cart-head">
+    <h3 data-i18n="cart.title">购物车</h3>
+    <button class="close-btn" id="closeCart">✕</button>
+  </div>
+  <div class="cart-body" id="cartBody"></div>
+  <div class="cart-foot">
+    <div class="total-row">
+      <span data-i18n="cart.total">合计</span>
+      <strong id="cartTotal">$0.00</strong>
+    </div>
+    <button class="btn btn-primary" id="checkoutBtn" data-i18n="cart.checkout">去结算</button>
+  </div>
+</aside>
+
+<div class="toast" id="toast"></div>
+
 <script>
-/* ====== 三语文案 ====== */
+/* =========================================================
+   1. 多语言词典 / Translation dictionary / Словарь
+   ========================================================= */
 const I18N = {
   zh: {
-    page_title: "语言漫游 · 汉语 英语 俄语",
-    brand: "语言漫游",
-    hero_badge: "三种语言 · 三种世界观",
-    hero_title: "走近汉语、英语与俄语",
-    hero_intro: "语言不只是交流的工具，它承载着历史、思维方式与文化记忆。下面我们一起来看这三种重要语言的起源与特点。",
-
-    card1_title: "汉语",
-    card1_tag: "汉藏语系 · 表意文字",
-    card1_origin_h: "起源",
-    card1_origin: "汉语属于汉藏语系，是世界上使用人数最多的语言之一。它的文字系统可追溯至三千多年前商代的甲骨文，是至今仍在使用的最古老文字体系之一。现代标准语为普通话，以北京语音为标准音。",
-    card1_feat_h: "特点",
-    card1_f1: "声调语言：普通话有四个声调，声调不同，意思就不同。",
-    card1_f2: "以汉字表意，一字一音一义，书写时不按词连写。",
-    card1_f3: "缺少形态变化，语法主要依靠语序和虚词。",
-    card1_f4: "量词丰富，如“一本书”“一匹马”“一条河”。",
-
-    card2_title: "英语",
-    card2_tag: "印欧语系 · 日耳曼语族",
-    card2_origin_h: "起源",
-    card2_origin: "英语属于印欧语系日耳曼语族，起源于公元 5 世纪盎格鲁-撒克逊人等日耳曼部落带到不列颠的方言。1066 年诺曼征服之后，大量法语和拉丁语词汇进入英语，形成了今天层次丰富的词汇面貌。",
-    card2_feat_h: "特点",
-    card2_f1: "使用 26 个拉丁字母，但拼写与读音的对应并不完全规则。",
-    card2_f2: "语序比较固定，基本句式为主语—谓语—宾语。",
-    card2_f3: "动词有时、体、态的变化，名词有单复数和所有格。",
-    card2_f4: "借词极多，来自法语、拉丁语、希腊语等，也是全球最广泛使用的第二语言。",
-
-    card3_title: "俄语",
-    card3_tag: "印欧语系 · 斯拉夫语族",
-    card3_origin_h: "起源",
-    card3_origin: "俄语属于印欧语系斯拉夫语族东斯拉夫语支，源自古罗斯时期的古东斯拉夫语。它使用西里尔字母书写，这套字母体系形成于 9—10 世纪，并在后来的文字改革中逐渐演变为今天的形态。",
-    card3_feat_h: "特点",
-    card3_f1: "名词、形容词和代词有六个格，语法关系主要靠词尾变化表示。",
-    card3_f2: "动词严格区分完成体与未完成体，这是俄语的核心特征之一。",
-    card3_f3: "西里尔字母共 33 个，有些字母与拉丁字母形状相近但读音不同。",
-    card3_f4: "重音位置不固定，而且会影响元音的实际发音。",
-
-    table_h: "三种语言对比一览",
-    table_sub: "从语系、文字到语法，看看它们的异同。",
-    th_item: "项目", th_zh: "汉语", th_en: "英语", th_ru: "俄语",
-    r1_l: "语系",
-    r1_zh: "汉藏语系", r1_en: "印欧语系 · 日耳曼语族", r1_ru: "印欧语系 · 斯拉夫语族",
-    r2_l: "文字",
-    r2_zh: "汉字（表意文字）", r2_en: "拉丁字母（26 个）", r2_ru: "西里尔字母（33 个）",
-    r3_l: "声调",
-    r3_zh: "有，4 个声调", r3_en: "无", r3_ru: "无，但重音重要",
-    r4_l: "语法",
-    r4_zh: "无格变化，语序为主", r4_en: "屈折较少，语序为主", r4_ru: "6 个格，屈折丰富",
-    r5_l: "使用人口",
-    r5_zh: "约 11 亿", r5_en: "约 15 亿（含第二语言）", r5_ru: "约 2.5 亿",
-
-    footer_quote: "“多掌握一门语言，就多拥有一个世界。”",
-    footer_note: "语言漫游 · 一个关于语言起源与特点的小站"
+    'doc.title': 'ShopLite · 精选好物',
+    'nav.home': '首页',
+    'nav.products': '商品',
+    'nav.about': '关于我们',
+    'nav.contact': '联系我们',
+    'hero.badge': '限时优惠 · 全场包邮',
+    'hero.title': '精选好物，全球配送',
+    'hero.subtitle': '中 · 英 · 俄 三语购物体验，精选优质商品，随时随地轻松下单。',
+    'hero.cta': '立即选购',
+    'products.title': '热销商品',
+    'products.subtitle': '全场包邮 · 7天无理由退换',
+    'addToCart': '加入购物车',
+    'cart.title': '购物车',
+    'cart.empty': '购物车还是空的',
+    'cart.emptyHint': '去挑选几件心仪的商品吧',
+    'cart.total': '合计',
+    'cart.checkout': '去结算',
+    'cart.remove': '删除',
+    'toast.added': '已加入购物车',
+    'toast.ordered': '下单成功，感谢您的购买！',
+    'features.title': '为什么选择我们',
+    'feature.ship.title': '全球配送',
+    'feature.ship.desc': '覆盖 60+ 国家与地区，快速送达。',
+    'feature.pay.title': '安全支付',
+    'feature.pay.desc': '加密支付通道，多重保障资金安全。',
+    'feature.support.title': '多语言客服',
+    'feature.support.desc': '中文 / English / Русский 全天候在线。',
+    'footer.tagline': '用三种语言，服务全球顾客',
+    'footer.rights': '保留所有权利。'
   },
 
   en: {
-    page_title: "Lingua Atlas · Chinese, English, Russian",
-    brand: "Lingua Atlas",
-    hero_badge: "Three languages · Three worldviews",
-    hero_title: "Chinese, English and Russian up close",
-    hero_intro: "Language is more than a tool for communication — it carries history, patterns of thought and cultural memory. Let's look at the origins and features of these three major languages.",
-
-    card1_title: "Chinese",
-    card1_tag: "Sino-Tibetan · Logographic",
-    card1_origin_h: "Origins",
-    card1_origin: "Chinese belongs to the Sino-Tibetan family and is one of the most widely spoken languages in the world. Its writing system goes back more than 3,000 years to the oracle bone script of the Shang dynasty, making it one of the oldest scripts still in use. The modern standard is Mandarin, based on the Beijing pronunciation.",
-    card1_feat_h: "Features",
-    card1_f1: "A tonal language: Mandarin has four tones, and a different tone gives a different meaning.",
-    card1_f2: "Characters are logographic — one syllable, one meaning — and words are not separated by spaces.",
-    card1_f3: "Little inflection; grammar relies mainly on word order and function words.",
-    card1_f4: "Rich in measure words, e.g. 一本书 (a book), 一匹马 (a horse), 一条河 (a river).",
-
-    card2_title: "English",
-    card2_tag: "Indo-European · Germanic",
-    card2_origin_h: "Origins",
-    card2_origin: "English belongs to the Germanic branch of the Indo-European family and grew out of dialects brought to Britain in the 5th century by Anglo-Saxon and other Germanic settlers. After the Norman Conquest of 1066, a large number of French and Latin words entered the language, giving English its exceptionally layered vocabulary.",
-    card2_feat_h: "Features",
-    card2_f1: "Written with the 26 letters of the Latin alphabet, though spelling and pronunciation do not always match.",
-    card2_f2: "Word order is fairly fixed: subject–verb–object is the basic pattern.",
-    card2_f3: "Verbs carry tense, aspect and voice; nouns have plurals and a possessive form.",
-    card2_f4: "Heavily enriched by loanwords from French, Latin and Greek; today it is the world's most widely used second language.",
-
-    card3_title: "Russian",
-    card3_tag: "Indo-European · Slavic",
-    card3_origin_h: "Origins",
-    card3_origin: "Russian belongs to the East Slavic branch of the Slavic languages within the Indo-European family, descending from Old East Slavic, the language of Kievan Rus'. It is written in the Cyrillic alphabet, which took shape in the 9th–10th centuries and gradually developed into its modern form through later orthographic reforms.",
-    card3_feat_h: "Features",
-    card3_f1: "Nouns, adjectives and pronouns have six cases; grammatical relations are shown mainly by word endings.",
-    card3_f2: "Verbs strictly distinguish perfective and imperfective aspect — a core feature of Russian.",
-    card3_f3: "The Cyrillic alphabet has 33 letters, some of which look like Latin letters but are pronounced differently.",
-    card3_f4: "Stress is free and mobile, and it affects how vowels are actually pronounced.",
-
-    table_h: "The three languages side by side",
-    table_sub: "From language family and script to grammar — where they differ.",
-    th_item: "Item", th_zh: "Chinese", th_en: "English", th_ru: "Russian",
-    r1_l: "Family",
-    r1_zh: "Sino-Tibetan", r1_en: "Indo-European · Germanic", r1_ru: "Indo-European · Slavic",
-    r2_l: "Script",
-    r2_zh: "Chinese characters (logographic)", r2_en: "Latin alphabet (26 letters)", r2_ru: "Cyrillic alphabet (33 letters)",
-    r3_l: "Tone",
-    r3_zh: "Yes — four tones", r3_en: "No", r3_ru: "No — but stress matters",
-    r4_l: "Grammar",
-    r4_zh: "No case system; word order does the work", r4_en: "Little inflection; word order does the work", r4_ru: "Six cases; rich inflection",
-    r5_l: "Speakers",
-    r5_zh: "~1.1 billion", r5_en: "~1.5 billion (incl. L2 speakers)", r5_ru: "~250 million",
-
-    footer_quote: "“To learn another language is to possess one more world.”",
-    footer_note: "Lingua Atlas — a small site about where languages come from and how they work"
+    'doc.title': 'ShopLite · Curated Goods',
+    'nav.home': 'Home',
+    'nav.products': 'Products',
+    'nav.about': 'About',
+    'nav.contact': 'Contact',
+    'hero.badge': 'Limited offer · Free shipping',
+    'hero.title': 'Curated goods, delivered worldwide',
+    'hero.subtitle': 'Shop quality products in Chinese, English and Russian — a seamless experience anytime, anywhere.',
+    'hero.cta': 'Shop now',
+    'products.title': 'Best Sellers',
+    'products.subtitle': 'Free shipping · 7-day easy returns',
+    'addToCart': 'Add to cart',
+    'cart.title': 'Shopping Cart',
+    'cart.empty': 'Your cart is empty',
+    'cart.emptyHint': 'Find something you love',
+    'cart.total': 'Total',
+    'cart.checkout': 'Checkout',
+    'cart.remove': 'Remove',
+    'toast.added': 'Added to cart',
+    'toast.ordered': 'Order placed — thank you!',
+    'features.title': 'Why shop with us',
+    'feature.ship.title': 'Worldwide delivery',
+    'feature.ship.desc': 'Shipping to 60+ countries and regions, fast and reliable.',
+    'feature.pay.title': 'Secure payment',
+    'feature.pay.desc': 'Encrypted checkout with multiple layers of protection.',
+    'feature.support.title': 'Multilingual support',
+    'feature.support.desc': 'Support in 中文 / English / Русский around the clock.',
+    'footer.tagline': 'Serving customers worldwide in three languages',
+    'footer.rights': 'All rights reserved.'
   },
 
   ru: {
-    page_title: "Атлас языков · китайский, английский, русский",
-    brand: "Атлас языков",
-    hero_badge: "Три языка · три картины мира",
-    hero_title: "Китайский, английский и русский — ближе",
-    hero_intro: "Язык — это не только средство общения: в нём хранятся история, способ мышления и культурная память. Познакомимся с происхождением и особенностями этих трёх великих языков.",
-
-    card1_title: "Китайский язык",
-    card1_tag: "Сино-тибетская семья · Иероглифика",
-    card1_origin_h: "Происхождение",
-    card1_origin: "Китайский язык относится к сино-тибетской семье и является одним из самых распространённых языков мира. Его письменность восходит к гадательным надписям на костях эпохи Шан, созданным более 3000 лет назад, — это одна из древнейших систем письма, используемых до сих пор. Современная литературная норма — путунхуа, основанная на пекинском произношении.",
-    card1_feat_h: "Особенности",
-    card1_f1: "Тональный язык: в путунхуа четыре тона, и от тона зависит значение слова.",
-    card1_f2: "Иероглифы передают значение: один слог — одно значение; слова не разделяются пробелами.",
-    card1_f3: "Почти нет словоизменения: грамматика опирается на порядок слов и служебные слова.",
-    card1_f4: "Много счётных слов: 一本书 (одна книга), 一匹马 (одна лошадь), 一条河 (одна река).",
-
-    card2_title: "Английский язык",
-    card2_tag: "Индоевропейская семья · Германская группа",
-    card2_origin_h: "Происхождение",
-    card2_origin: "Английский язык относится к германской группе индоевропейской семьи и вырос из диалектов, принесённых в Британию в V веке англосаксами и другими германскими племенами. После нормандского завоевания 1066 года в язык вошло множество французских и латинских слов, что и создало его необычайно многослойный словарный состав.",
-    card2_feat_h: "Особенности",
-    card2_f1: "Использует 26 букв латинского алфавита, но написание и произношение совпадают не всегда.",
-    card2_f2: "Порядок слов довольно фиксированный: основа предложения — подлежащее–сказуемое–дополнение.",
-    card2_f3: "Глагол имеет время, вид и залог; существительные — число и притяжательную форму.",
-    card2_f4: "Огромное количество заимствований из французского, латыни и греческого; сегодня это самый распространённый второй язык в мире.",
-
-    card3_title: "Русский язык",
-    card3_tag: "Индоевропейская семья · Славянская группа",
-    card3_origin_h: "Происхождение",
-    card3_origin: "Русский язык принадлежит к восточнославянской ветви славянских языков индоевропейской семьи и восходит к древнерусскому языку эпохи Киевской Руси. Он пишется кириллицей: эта азбука сложилась в IX–X веках и постепенно приобрела современный вид в ходе позднейших реформ письменности.",
-    card3_feat_h: "Особенности",
-    card3_f1: "Существительные, прилагательные и местоимения имеют шесть падежей; грамматические связи выражаются окончаниями.",
-    card3_f2: "Глагол строго различает совершенный и несовершенный вид — одна из ключевых черт русского языка.",
-    card3_f3: "В кириллице 33 буквы; некоторые из них похожи на латинские, но читаются иначе.",
-    card3_f4: "Ударение свободное и подвижное, и от него зависит произношение гласных.",
-
-    table_h: "Три языка в сравнении",
-    table_sub: "От языковой семьи и письменности до грамматики — в чём сходство и различие.",
-    th_item: "Параметр", th_zh: "Китайский", th_en: "Английский", th_ru: "Русский",
-    r1_l: "Семья",
-    r1_zh: "Сино-тибетская", r1_en: "Индоевропейская · германская", r1_ru: "Индоевропейская · славянская",
-    r2_l: "Письменность",
-    r2_zh: "Иероглифы (идеография)", r2_en: "Латинский алфавит (26 букв)", r2_ru: "Кириллица (33 буквы)",
-    r3_l: "Тон",
-    r3_zh: "Есть, 4 тона", r3_en: "Нет", r3_ru: "Нет, но важно ударение",
-    r4_l: "Грамматика",
-    r4_zh: "Нет падежей; главное — порядок слов", r4_en: "Мало флексий; главное — порядок слов", r4_ru: "6 падежей; богатая флексия",
-    r5_l: "Носители",
-    r5_zh: "≈ 1,1 млрд", r5_en: "≈ 1,5 млрд (со вторым языком)", r5_ru: "≈ 250 млн",
-
-    footer_quote: "«Выучить ещё один язык — значит получить ещё один мир».",
-    footer_note: "Атлас языков — небольшой сайт о происхождении и особенностях языков"
+    'doc.title': 'ShopLite · Отборные товары',
+    'nav.home': 'Главная',
+    'nav.products': 'Товары',
+    'nav.about': 'О нас',
+    'nav.contact': 'Контакты',
+    'hero.badge': 'Ограниченное предложение · Бесплатная доставка',
+    'hero.title': 'Отборные товары с доставкой по миру',
+    'hero.subtitle': 'Качественные товары и удобные покупки на китайском, английском и русском языках — в любое время и в любом месте.',
+    'hero.cta': 'Купить сейчас',
+    'products.title': 'Хиты продаж',
+    'products.subtitle': 'Бесплатная доставка · Возврат в течение 7 дней',
+    'addToCart': 'В корзину',
+    'cart.title': 'Корзина',
+    'cart.empty': 'Ваша корзина пуста',
+    'cart.emptyHint': 'Найдите что-нибудь по душе',
+    'cart.total': 'Итого',
+    'cart.checkout': 'Оформить заказ',
+    'cart.remove': 'Удалить',
+    'toast.added': 'Добавлено в корзину',
+    'toast.ordered': 'Заказ оформлен — спасибо!',
+    'features.title': 'Почему мы',
+    'feature.ship.title': 'Доставка по всему миру',
+    'feature.ship.desc': 'Отправляем в более чем 60 стран и регионов — быстро и надёжно.',
+    'feature.pay.title': 'Безопасная оплата',
+    'feature.pay.desc': 'Защищённые платежи и несколько уровней безопасности.',
+    'feature.support.title': 'Поддержка на трёх языках',
+    'feature.support.desc': 'Поддержка на 中文 / English / Русский круглосуточно.',
+    'footer.tagline': 'Обслуживаем клиентов по всему миру на трёх языках',
+    'footer.rights': 'Все права защищены.'
   }
 };
 
-/* ====== 语言切换逻辑 ====== */
-const HTML_LANG = { zh: "zh-CN", en: "en", ru: "ru" };
-const buttons = document.querySelectorAll(".lang-switch button");
-let currentLang = "zh";
+/* =========================================================
+   2. 商品数据（每个字段都自带三语）/ Product data
+   ========================================================= */
+const products = [
+  {
+    id: 'p1', emoji: '🎧', price: 59.99, oldPrice: 89.99,
+    name: { zh: '无线降噪耳机', en: 'Wireless Headphones', ru: 'Беспроводные наушники' },
+    desc: { zh: '主动降噪 · 40 小时续航', en: 'Active noise cancelling · 40h battery', ru: 'Шумоподавление · 40 ч работы' }
+  },
+  {
+    id: 'p2', emoji: '⌚', price: 129.00, oldPrice: 179.00,
+    name: { zh: '智能运动手表', en: 'Smart Watch', ru: 'Умные часы' },
+    desc: { zh: '健康监测 · AMOLED 屏幕', en: 'Health tracking · AMOLED display', ru: 'Мониторинг здоровья · AMOLED-экран' }
+  },
+  {
+    id: 'p3', emoji: '🎒', price: 45.50, oldPrice: null,
+    name: { zh: '防泼水旅行背包', en: 'Travel Backpack', ru: 'Рюкзак для путешествий' },
+    desc: { zh: '20L 容量 · 防泼水面料', en: '20L capacity · water-repellent fabric', ru: '20 л · водоотталкивающая ткань' }
+  },
+  {
+    id: 'p4', emoji: '💡', price: 32.00, oldPrice: 42.00,
+    name: { zh: '护眼台灯', en: 'Desk Lamp', ru: 'Настольная лампа' },
+    desc: { zh: '三档调光 · 无频闪护眼', en: '3 brightness levels · flicker-free', ru: '3 уровня яркости · без мерцания' }
+  },
+  {
+    id: 'p5', emoji: '☕', price: 89.90, oldPrice: null,
+    name: { zh: '便携意式咖啡机', en: 'Portable Espresso Maker', ru: 'Портативная кофеварка' },
+    desc: { zh: '一键萃取 · 免插电', en: 'One-touch brewing · no power needed', ru: 'Одно касание · без электричества' }
+  },
+  {
+    id: 'p6', emoji: '👟', price: 78.00, oldPrice: 99.00,
+    name: { zh: '轻量缓震跑鞋', en: 'Running Shoes', ru: 'Кроссовки для бега' },
+    desc: { zh: '轻量缓震 · 透气网面', en: 'Lightweight cushioning · breathable mesh', ru: 'Лёгкая амортизация · дышащая сетка' }
+  }
+];
 
-function applyLanguage(lang){
-  const dict = I18N[lang];
-  if(!dict) return;
-  currentLang = lang;
+const GRADIENTS = [
+  'linear-gradient(135deg,#eef2ff,#e0e7ff)',
+  'linear-gradient(135deg,#fff7ed,#ffedd5)',
+  'linear-gradient(135deg,#ecfdf5,#d1fae5)',
+  'linear-gradient(135deg,#fef2f2,#fee2e2)',
+  'linear-gradient(135deg,#f5f3ff,#ede9fe)',
+  'linear-gradient(135deg,#ecfeff,#cffafe)'
+];
 
-  // 替换所有带 data-i18n 的节点文本
-  document.querySelectorAll("[data-i18n]").forEach(el => {
-    const key = el.getAttribute("data-i18n");
-    const value = dict[key];
-    if(value !== undefined) el.innerHTML = value;
-  });
+/* =========================================================
+   3. 应用状态 / App state
+   ========================================================= */
+const state = { lang: 'zh', cart: [] };
 
-  // 更新标题与 html lang 属性
-  document.title = dict.page_title;
-  document.documentElement.setAttribute("lang", HTML_LANG[lang] || lang);
+/* 读取本地存储 */
+(function restore() {
+  try {
+    const savedLang = localStorage.getItem('shoplite.lang');
+    if (savedLang && I18N[savedLang]) state.lang = savedLang;
 
-  // 按钮高亮
-  buttons.forEach(btn => btn.classList.toggle("active", btn.dataset.lang === lang));
+    const savedCart = JSON.parse(localStorage.getItem('shoplite.cart') || '[]');
+    if (Array.isArray(savedCart)) {
+      state.cart = savedCart
+        .filter(i => i && products.some(p => p.id === i.id) && Number(i.qty) > 0)
+        .map(i => ({ id: i.id, qty: Math.min(Number(i.qty), 99) }));
+    }
+  } catch (e) { /* 忽略存储错误 */ }
+})();
 
-  // 切换动画
-  document.querySelector("main").classList.remove("fade");
-  void document.querySelector("main").offsetWidth;
-  document.querySelector("main").classList.add("fade");
-
-  try { localStorage.setItem("site-lang", lang); } catch(e) {}
+function persist() {
+  try {
+    localStorage.setItem('shoplite.cart', JSON.stringify(state.cart));
+  } catch (e) {}
 }
 
-buttons.forEach(btn => {
-  btn.addEventListener("click", () => applyLanguage(btn.dataset.lang));
+/* =========================================================
+   4. 工具函数 / Helpers
+   ========================================================= */
+const fmt = n => '$' + n.toFixed(2);
+
+function t(key) {
+  return (I18N[state.lang] && I18N[state.lang][key]) || I18N.en[key] || key;
+}
+
+const $ = sel => document.querySelector(sel);
+
+/* =========================================================
+   5. 渲染 / Rendering
+   ========================================================= */
+function renderProducts() {
+  const grid = $('#productGrid');
+  grid.innerHTML = products.map((p, i) => `
+    <article class="card" style="animation-delay:${i * 45}ms">
+      <div class="card-img" style="background:${GRADIENTS[i % GRADIENTS.length]}">${p.emoji}</div>
+      <div class="card-body">
+        <h3 class="card-title">${p.name[state.lang] || p.name.en}</h3>
+        <p class="card-desc">${p.desc[state.lang] || p.desc.en}</p>
+        <div class="card-foot">
+          <div class="price">
+            <span class="price-now">${fmt(p.price)}</span>
+            ${p.oldPrice ? `<span class="price-old">${fmt(p.oldPrice)}</span>` : ''}
+          </div>
+          <button class="btn btn-add" data-id="${p.id}">${t('addToCart')}</button>
+        </div>
+      </div>
+    </article>
+  `).join('');
+}
+
+function renderCart() {
+  const body = $('#cartBody');
+  const totalEl = $('#cartTotal');
+
+  if (state.cart.length === 0) {
+    body.innerHTML = `
+      <div class="cart-empty">
+        <div class="empty-icon">🛒</div>
+        <p>${t('cart.empty')}</p>
+        <span>${t('cart.emptyHint')}</span>
+      </div>`;
+  } else {
+    body.innerHTML = state.cart.map(item => {
+      const p = products.find(x => x.id === item.id);
+      return `
+        <div class="cart-item">
+          <div class="cart-item-img">${p.emoji}</div>
+          <div class="cart-item-info">
+            <h4>${p.name[state.lang] || p.name.en}</h4>
+            <div class="cart-item-price">${fmt(p.price)}</div>
+            <div class="qty-controls">
+              <button class="qty-btn" data-action="dec" data-id="${p.id}">−</button>
+              <span class="qty-num">${item.qty}</span>
+              <button class="qty-btn" data-action="inc" data-id="${p.id}">+</button>
+              <button class="remove-btn" data-action="remove" data-id="${p.id}">${t('cart.remove')}</button>
+            </div>
+          </div>
+          <div class="cart-item-subtotal">${fmt(p.price * item.qty)}</div>
+        </div>`;
+    }).join('');
+  }
+
+  const total = state.cart.reduce((sum, i) => {
+    const p = products.find(x => x.id === i.id);
+    return sum + p.price * i.qty;
+  }, 0);
+  totalEl.textContent = fmt(total);
+
+  updateBadge();
+}
+
+function updateBadge() {
+  const count = state.cart.reduce((s, i) => s + i.qty, 0);
+  const el = $('#cartCount');
+  el.textContent = count;
+  el.classList.toggle('show', count > 0);
+}
+
+function popBadge() {
+  const el = $('#cartCount');
+  el.classList.remove('pop');
+  void el.offsetWidth;   // 强制重排以重启动画
+  el.classList.add('pop');
+}
+
+/* =========================================================
+   6. 语言切换核心 / Language switching
+   ========================================================= */
+function setLang(lang) {
+  if (!I18N[lang]) return;
+  state.lang = lang;
+
+  document.documentElement.lang =
+    lang === 'zh' ? 'zh-CN' : lang === 'ru' ? 'ru' : 'en';
+
+  // 翻译所有带 data-i18n 的元素
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    const val = t(key);
+    if (val) el.textContent = val;
+  });
+
+  document.title = t('doc.title');
+
+  // 高亮当前语言按钮
+  document.querySelectorAll('.lang-switch button').forEach(b => {
+    b.classList.toggle('active', b.dataset.lang === lang);
+  });
+
+  // 动态内容（商品名 / 购物车）重新渲染
+  renderProducts();
+  renderCart();
+
+  try { localStorage.setItem('shoplite.lang', lang); } catch (e) {}
+}
+
+/* =========================================================
+   7. 购物车操作 / Cart operations
+   ========================================================= */
+function addToCart(id) {
+  const item = state.cart.find(i => i.id === id);
+  if (item) {
+    item.qty = Math.min(item.qty + 1, 99);
+  } else {
+    state.cart.push({ id, qty: 1 });
+  }
+  persist();
+  renderCart();
+  popBadge();
+  showToast(t('toast.added'));
+}
+
+function openCart() {
+  $('#cartDrawer').classList.add('open');
+  $('#overlay').classList.add('show');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeCart() {
+  $('#cartDrawer').classList.remove('open');
+  $('#overlay').classList.remove('show');
+  document.body.style.overflow = '';
+}
+
+/* =========================================================
+   8. Toast
+   ========================================================= */
+let toastTimer = null;
+function showToast(message) {
+  const el = $('#toast');
+  el.textContent = message;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 1800);
+}
+
+/* =========================================================
+   9. 事件绑定 / Event binding
+   ========================================================= */
+
+// 语言按钮
+$('#langSwitch').addEventListener('click', e => {
+  const btn = e.target.closest('button[data-lang]');
+  if (btn) setLang(btn.dataset.lang);
 });
 
-/* 初始化：读取本地偏好，或根据浏览器语言自动选择 */
-(function init(){
-  let saved = null;
-  try { saved = localStorage.getItem("site-lang"); } catch(e) {}
+// 加入购物车（事件委托）
+$('#productGrid').addEventListener('click', e => {
+  const btn = e.target.closest('button[data-id]');
+  if (!btn) return;
+  addToCart(btn.dataset.id);
+});
 
-  let lang = saved;
-  if(!lang){
-    const nav = (navigator.language || "zh").toLowerCase();
-    if(nav.startsWith("ru")) lang = "ru";
-    else if(nav.startsWith("zh")) lang = "zh";
-    else lang = "en";
+// 购物车内的加减/删除
+$('#cartBody').addEventListener('click', e => {
+  const btn = e.target.closest('[data-action]');
+  if (!btn) return;
+
+  const { action, id } = btn.dataset;
+  const item = state.cart.find(i => i.id === id);
+  if (!item) return;
+
+  if (action === 'inc') item.qty = Math.min(item.qty + 1, 99);
+  if (action === 'dec') {
+    item.qty--;
+    if (item.qty <= 0) state.cart = state.cart.filter(i => i.id !== id);
   }
-  if(!I18N[lang]) lang = "zh";
-  applyLanguage(lang);
-})();
+  if (action === 'remove') state.cart = state.cart.filter(i => i.id !== id);
+
+  persist();
+  renderCart();
+});
+
+// 打开 / 关闭购物车
+$('#cartBtn').addEventListener('click', openCart);
+$('#closeCart').addEventListener('click', closeCart);
+$('#overlay').addEventListener('click', closeCart);
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeCart();
+});
+
+// 结算
+$('#checkoutBtn').addEventListener('click', () => {
+  if (state.cart.length === 0) return;
+  state.cart = [];
+  persist();
+  renderCart();
+  closeCart();
+  showToast(t('toast.ordered'));
+});
+
+/* =========================================================
+   10. 启动 / Init
+   ========================================================= */
+setLang(state.lang);
 </script>
 </body>
 </html>
