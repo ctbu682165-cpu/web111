@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LinguaSite · 多语言示例</title>
+<title>LinguaShop · 灵语商城</title>
 <style>
   :root {
     --bg: #ffffff;
@@ -15,7 +15,8 @@
     --primary-dark: #4338ca;
     --primary-soft: #eef2ff;
     --border: #e2e8f0;
-    --header-bg: rgba(255, 255, 255, .88);
+    --danger: #dc2626;
+    --header-bg: rgba(255, 255, 255, .9);
     --radius: 14px;
     --shadow: 0 10px 30px rgba(15, 23, 42, .08);
   }
@@ -29,32 +30,24 @@
     --primary-dark: #6366f1;
     --primary-soft: #1e1b4b;
     --border: #1e293b;
-    --header-bg: rgba(11, 18, 32, .82);
+    --danger: #f87171;
+    --header-bg: rgba(11, 18, 32, .85);
     --shadow: 0 10px 30px rgba(0, 0, 0, .45);
   }
 
   * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; scroll-padding-top: 84px; }
+  html { scroll-behavior: smooth; scroll-padding-top: 80px; }
   body {
     margin: 0;
     font-family: system-ui, -apple-system, "Segoe UI", "Hiragino Sans",
                  "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
     color: var(--text);
     background: var(--bg);
-    line-height: 1.65;
+    line-height: 1.6;
     -webkit-font-smoothing: antialiased;
     transition: background .3s, color .3s;
   }
-  .container { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
-
-  /* ---------- 跳转链接（无障碍） ---------- */
-  .skip-link {
-    position: absolute; left: 12px; top: -60px; z-index: 200;
-    background: var(--primary); color: #fff; padding: 10px 16px;
-    border-radius: 10px; text-decoration: none; font-size: .9rem;
-    transition: top .2s;
-  }
-  .skip-link:focus { top: 12px; }
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 20px; }
 
   /* ---------- 顶栏 ---------- */
   .site-header {
@@ -63,37 +56,56 @@
     backdrop-filter: blur(10px);
     border-bottom: 1px solid var(--border);
   }
-  .header-inner { display: flex; align-items: center; gap: 16px; height: 64px; }
+  .header-inner { display: flex; align-items: center; gap: 14px; height: 64px; }
   .logo {
-    font-weight: 700; font-size: 1.08rem; color: var(--text);
-    text-decoration: none; white-space: nowrap;
+    font-weight: 800; font-size: 1.12rem; color: var(--text);
+    text-decoration: none; white-space: nowrap; letter-spacing: -.02em;
   }
-  .nav { display: flex; gap: 22px; margin-left: auto; }
-  .nav a { color: var(--muted); text-decoration: none; font-size: .94rem; transition: color .2s; }
-  .nav a:hover { color: var(--primary); }
-  .header-actions { display: flex; align-items: center; gap: 10px; }
+  .search-wrap { flex: 1; max-width: 420px; margin-left: 20px; position: relative; }
+  .search-wrap input {
+    width: 100%; padding: 10px 14px 10px 38px;
+    border: 1px solid var(--border); border-radius: 10px;
+    background: var(--card); color: var(--text); font-family: inherit; font-size: .92rem;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .search-wrap input:focus {
+    outline: none; border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, .12);
+  }
+  .search-wrap::before {
+    content: "🔍"; position: absolute; left: 12px; top: 50%;
+    transform: translateY(-50%); font-size: .85rem; opacity: .6; pointer-events: none;
+  }
+  .header-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
   .icon-btn {
-    width: 38px; height: 38px; display: inline-flex; align-items: center; justify-content: center;
+    width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center;
     border: 1px solid var(--border); background: var(--card); color: var(--text);
     border-radius: 10px; cursor: pointer; font-size: 1rem; font-family: inherit;
-    transition: border-color .2s, transform .15s;
+    position: relative; transition: border-color .2s, transform .15s;
   }
   .icon-btn:hover { border-color: var(--primary); transform: translateY(-1px); }
   .icon-btn:focus-visible, .lang-switcher:focus-visible {
     outline: 2px solid var(--primary); outline-offset: 2px;
   }
   .lang-switcher {
-    padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border);
-    background: var(--card); color: var(--text); font-size: .9rem; font-family: inherit;
+    padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--card); color: var(--text); font-size: .88rem; font-family: inherit;
     cursor: pointer; transition: border-color .2s;
   }
   .lang-switcher:hover { border-color: var(--primary); }
-  .menu-btn { display: none; }
+  .cart-badge {
+    position: absolute; top: -5px; right: -5px; min-width: 18px; height: 18px;
+    padding: 0 5px; border-radius: 999px; background: var(--primary); color: #fff;
+    font-size: .7rem; font-weight: 700; display: none;
+    align-items: center; justify-content: center;
+  }
+  .cart-badge.show { display: inline-flex; }
 
   /* ---------- 按钮 ---------- */
   .btn {
-    display: inline-block; padding: 12px 24px; border-radius: 12px;
-    font-weight: 600; font-size: .95rem; font-family: inherit;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 11px 22px; border-radius: 11px;
+    font-weight: 600; font-size: .93rem; font-family: inherit;
     text-decoration: none; border: 1px solid transparent; cursor: pointer;
     transition: transform .15s, box-shadow .2s, background .2s, border-color .2s, color .2s;
   }
@@ -101,538 +113,286 @@
   .btn.primary:hover { background: var(--primary-dark); transform: translateY(-1px); }
   .btn.ghost { background: var(--card); color: var(--text); border-color: var(--border); }
   .btn.ghost:hover { border-color: var(--primary); color: var(--primary); }
+  .btn.sm { padding: 8px 14px; font-size: .85rem; border-radius: 9px; }
+  .btn.block { width: 100%; }
 
-  /* ---------- 首屏 ---------- */
+  /* ---------- 首屏横幅 ---------- */
   .hero {
-    text-align: center; padding: 88px 20px 72px;
+    padding: 62px 0 56px;
     background: radial-gradient(circle at 50% 0%, var(--primary-soft) 0%, var(--bg) 62%);
+    text-align: center;
   }
-  .hero .badge {
+  .hero .tag {
     display: inline-block; padding: 6px 14px; border-radius: 999px;
     background: var(--primary-soft); color: var(--primary-dark);
-    font-size: .84rem; font-weight: 600; margin-bottom: 20px;
+    font-size: .82rem; font-weight: 600; margin-bottom: 18px;
   }
   .hero h1 {
-    font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.15;
-    margin: 0 0 18px; letter-spacing: -.02em;
+    font-size: clamp(1.9rem, 4.5vw, 3rem); line-height: 1.15;
+    margin: 0 0 14px; letter-spacing: -.02em;
   }
-  .hero .lead {
-    max-width: 620px; margin: 0 auto 32px;
-    color: var(--muted); font-size: 1.08rem;
+  .hero p { color: var(--muted); max-width: 560px; margin: 0 auto 26px; font-size: 1.03rem; }
+
+  /* ---------- 分类筛选 ---------- */
+  .filters {
+    display: flex; flex-wrap: wrap; gap: 10px;
+    padding: 26px 0 6px;
   }
-  .cta { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+  .chip {
+    padding: 8px 16px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--card);
+    color: var(--muted); font-size: .88rem; font-family: inherit; cursor: pointer;
+    transition: all .2s;
+  }
+  .chip:hover { border-color: var(--primary); color: var(--primary); }
+  .chip.active { background: var(--primary); border-color: var(--primary); color: #fff; font-weight: 600; }
 
-  /* ---------- 数据条 ---------- */
-  .stats { background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
-  .stats-inner { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; padding: 42px 0; text-align: center; }
-  .stat-num { display: block; font-size: clamp(1.6rem, 4vw, 2.4rem); font-weight: 800; color: var(--primary); letter-spacing: -.02em; }
-  .stat-label { color: var(--muted); font-size: .9rem; }
+  /* ---------- 商品网格 ---------- */
+  .section { padding: 34px 0 76px; }
+  .section-head {
+    display: flex; align-items: baseline; justify-content: space-between;
+    gap: 16px; flex-wrap: wrap; margin-bottom: 18px;
+  }
+  .section-head h2 { font-size: clamp(1.3rem, 2.5vw, 1.7rem); margin: 0; letter-spacing: -.01em; }
+  .result-count { color: var(--muted); font-size: .88rem; }
 
-  /* ---------- Logo 墙 ---------- */
-  .logos { padding: 36px 0; border-bottom: 1px solid var(--border); }
-  .logos p { text-align: center; color: var(--muted); font-size: .84rem; margin: 0 0 18px; }
-  .logo-row { display: flex; flex-wrap: wrap; gap: 16px 42px; justify-content: center; align-items: center; }
-  .logo-row span { font-weight: 700; font-size: 1.05rem; color: var(--muted); opacity: .75; letter-spacing: -.01em; }
-
-  /* ---------- 区块 ---------- */
-  .section { padding: 76px 0; }
-  .section.alt { background: var(--surface); }
-  .section h2 { font-size: clamp(1.5rem, 3vw, 2rem); margin: 0 0 10px; letter-spacing: -.01em; }
-  .section-sub { color: var(--muted); margin: 0 0 38px; max-width: 620px; }
-
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 22px; }
-  .card {
+  .product-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 20px;
+  }
+  .product-card {
     background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
-    padding: 26px; transition: transform .2s, box-shadow .2s, border-color .2s;
+    overflow: hidden; display: flex; flex-direction: column;
+    transition: transform .2s, box-shadow .2s, border-color .2s;
   }
-  .card:hover { transform: translateY(-3px); box-shadow: var(--shadow); border-color: var(--primary); }
-  .card .icon { font-size: 1.6rem; margin-bottom: 12px; }
-  .card h3 { margin: 0 0 8px; font-size: 1.03rem; }
-  .card p { margin: 0; color: var(--muted); font-size: .92rem; }
+  .product-card:hover { transform: translateY(-3px); box-shadow: var(--shadow); border-color: var(--primary); }
+  .product-thumb {
+    height: 148px; display: flex; align-items: center; justify-content: center;
+    font-size: 3.2rem;
+    background: linear-gradient(135deg, var(--primary-soft), var(--surface));
+  }
+  .product-body { padding: 16px 18px 18px; display: flex; flex-direction: column; flex: 1; }
+  .product-cat { font-size: .74rem; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+  .product-body h3 { margin: 6px 0 6px; font-size: .98rem; line-height: 1.35; }
+  .product-desc { margin: 0 0 14px; color: var(--muted); font-size: .86rem; flex: 1; }
+  .product-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .price { font-weight: 800; font-size: 1.02rem; color: var(--text); }
 
-  /* ---------- 工作流程 ---------- */
-  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 22px; counter-reset: step; }
-  .step { position: relative; padding-top: 46px; }
-  .step::before {
-    counter-increment: step; content: counter(step);
-    position: absolute; top: 0; left: 0;
-    width: 34px; height: 34px; border-radius: 50%;
-    background: var(--primary); color: #fff;
+  .empty-state {
+    text-align: center; padding: 60px 20px; color: var(--muted);
+    border: 1px dashed var(--border); border-radius: var(--radius);
+  }
+  .empty-state .big { font-size: 2.4rem; display: block; margin-bottom: 10px; }
+
+  /* ---------- 购物车抽屉 ---------- */
+  .overlay {
+    position: fixed; inset: 0; background: rgba(2, 6, 23, .55);
+    z-index: 110; opacity: 0; pointer-events: none; transition: opacity .3s;
+  }
+  .overlay.open { opacity: 1; pointer-events: auto; }
+
+  .cart-drawer {
+    position: fixed; top: 0; right: 0; bottom: 0;
+    width: 400px; max-width: 100%;
+    background: var(--card); border-left: 1px solid var(--border);
+    z-index: 120; display: flex; flex-direction: column;
+    transform: translateX(100%); transition: transform .3s ease;
+  }
+  .cart-drawer.open { transform: translateX(0); }
+  .cart-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 20px; border-bottom: 1px solid var(--border);
+  }
+  .cart-head h2 { margin: 0; font-size: 1.05rem; }
+  .cart-body { flex: 1; overflow-y: auto; padding: 16px 20px; }
+  .cart-empty { text-align: center; padding: 50px 10px; color: var(--muted); }
+  .cart-empty .big { font-size: 2.6rem; display: block; margin-bottom: 10px; }
+
+  .cart-item {
+    display: grid; grid-template-columns: 56px 1fr auto; gap: 12px;
+    padding: 14px 0; border-bottom: 1px solid var(--border);
+  }
+  .cart-item:last-child { border-bottom: none; }
+  .cart-thumb {
+    width: 56px; height: 56px; border-radius: 10px;
     display: flex; align-items: center; justify-content: center;
-    font-weight: 700; font-size: .95rem;
+    font-size: 1.6rem; background: var(--surface);
   }
-  .step h3 { margin: 0 0 6px; font-size: 1rem; }
-  .step p { margin: 0; color: var(--muted); font-size: .92rem; }
-
-  /* ---------- 价格 ---------- */
-  .plan { display: flex; flex-direction: column; position: relative; }
-  .plan .price { font-size: 2rem; font-weight: 800; margin: 16px 0 4px; }
-  .plan .price small { font-size: .85rem; font-weight: 500; color: var(--muted); margin-left: 4px; }
-  .plan ul { list-style: none; padding: 0; margin: 20px 0 26px; flex: 1; }
-  .plan li { padding: 9px 0; border-top: 1px solid var(--border); font-size: .92rem; color: var(--muted); }
-  .plan li::before { content: "✓"; color: var(--primary); margin-right: 9px; font-weight: 700; }
-  .plan .btn { width: 100%; text-align: center; }
-  .plan.featured { border-color: var(--primary); box-shadow: var(--shadow); }
-  .badge-pop {
-    position: absolute; top: -12px; right: 22px; background: var(--primary); color: #fff;
-    font-size: .72rem; font-weight: 700; padding: 4px 11px; border-radius: 999px;
+  .cart-item-info h4 { margin: 0 0 2px; font-size: .9rem; line-height: 1.35; }
+  .cart-item-info .unit { color: var(--muted); font-size: .8rem; }
+  .cart-item-right { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+  .qty {
+    display: inline-flex; align-items: center; border: 1px solid var(--border);
+    border-radius: 8px; overflow: hidden;
   }
+  .qty button {
+    width: 26px; height: 26px; border: none; background: var(--surface);
+    color: var(--text); cursor: pointer; font-size: .95rem; font-family: inherit;
+    transition: background .2s;
+  }
+  .qty button:hover { background: var(--primary-soft); color: var(--primary); }
+  .qty span { min-width: 28px; text-align: center; font-size: .86rem; font-weight: 600; }
+  .line-total { font-weight: 700; font-size: .88rem; }
+  .remove-btn {
+    border: none; background: none; color: var(--muted); cursor: pointer;
+    font-size: .78rem; font-family: inherit; padding: 0; text-decoration: underline;
+    transition: color .2s;
+  }
+  .remove-btn:hover { color: var(--danger); }
 
-  /* ---------- 评价 ---------- */
-  .quote { display: flex; flex-direction: column; justify-content: space-between; }
-  .quote p { margin: 0 0 18px; font-size: .96rem; }
-  .quote footer { display: flex; flex-direction: column; font-size: .85rem; }
-  .quote footer strong { font-weight: 600; }
-  .quote footer span { color: var(--muted); }
+  .cart-foot { border-top: 1px solid var(--border); padding: 16px 20px 20px; }
+  .cart-total {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 14px; font-size: .95rem;
+  }
+  .cart-total strong { font-size: 1.15rem; font-weight: 800; }
 
-  /* ---------- FAQ ---------- */
-  .faq-list { display: grid; gap: 12px; max-width: 760px; }
-  details.faq {
+  /* ---------- 结算弹窗 ---------- */
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 140;
+    background: rgba(2, 6, 23, .6);
+    display: flex; align-items: center; justify-content: center; padding: 20px;
+    opacity: 0; pointer-events: none; transition: opacity .25s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: auto; }
+  .modal {
+    position: relative; width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto;
     background: var(--card); border: 1px solid var(--border);
-    border-radius: var(--radius); padding: 0 20px;
-    transition: border-color .2s;
+    border-radius: 16px; padding: 26px; box-shadow: var(--shadow);
+    transform: translateY(10px); transition: transform .25s;
   }
-  details.faq[open] { border-color: var(--primary); }
-  details.faq summary {
-    cursor: pointer; list-style: none; padding: 16px 0;
-    font-weight: 600; font-size: .96rem;
-    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  .modal-overlay.open .modal { transform: translateY(0); }
+  .modal-close {
+    position: absolute; top: 14px; right: 14px;
+    width: 34px; height: 34px; border-radius: 9px;
   }
-  details.faq summary::-webkit-details-marker { display: none; }
-  details.faq summary::after {
-    content: "+"; color: var(--primary); font-size: 1.25rem; font-weight: 700;
-    transition: transform .2s;
-  }
-  details.faq[open] summary::after { content: "−"; }
-  details.faq .faq-body {
-    padding: 0 0 18px; color: var(--muted); font-size: .92rem; margin: 0;
-  }
+  .modal h2 { margin: 0 0 6px; font-size: 1.2rem; }
+  .modal .sub { color: var(--muted); font-size: .88rem; margin: 0 0 20px; }
 
-  /* ---------- 博客 ---------- */
-  .post { display: flex; flex-direction: column; }
-  .post .thumb {
-    height: 120px; border-radius: 10px; margin-bottom: 16px;
-    background: linear-gradient(135deg, var(--primary-soft), var(--primary));
-    display: flex; align-items: center; justify-content: center;
-    font-size: 1.8rem; color: #fff;
+  .order-summary {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 14px 16px; margin-bottom: 20px;
   }
-  .post h3 { margin: 0 0 8px; font-size: 1rem; }
-  .post p { margin: 0 0 14px; color: var(--muted); font-size: .9rem; flex: 1; }
-  .post .meta { font-size: .8rem; color: var(--muted); display: flex; justify-content: space-between; }
-  .post a.read {
-    color: var(--primary); text-decoration: none; font-weight: 600; font-size: .88rem;
-  }
-  .post a.read:hover { text-decoration: underline; }
+  .order-summary h3 { margin: 0 0 10px; font-size: .85rem; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+  .order-row { display: flex; justify-content: space-between; gap: 12px; font-size: .88rem; padding: 4px 0; }
+  .order-row .name { color: var(--muted); }
+  .order-row.total { border-top: 1px solid var(--border); margin-top: 8px; padding-top: 10px; font-weight: 800; }
 
-  /* ---------- 表单 ---------- */
-  .form { max-width: 560px; display: grid; gap: 16px; }
-  .field { display: grid; gap: 6px; }
-  .field label { font-size: .88rem; font-weight: 600; }
+  .field { display: grid; gap: 6px; margin-bottom: 14px; }
+  .field label { font-size: .85rem; font-weight: 600; }
   .field input, .field textarea {
-    padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px;
-    font-family: inherit; font-size: .95rem; background: var(--card); color: var(--text);
+    padding: 11px 13px; border: 1px solid var(--border); border-radius: 10px;
+    font-family: inherit; font-size: .93rem; background: var(--card); color: var(--text);
     transition: border-color .2s, box-shadow .2s;
   }
-  .field textarea { resize: vertical; min-height: 110px; }
-  .field input:focus, .field textarea:focus {
-    outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79, 70, 229, .12);
+  .field input:focus {
+    outline: none; border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, .12);
   }
-  .form .hint { font-size: .8rem; color: var(--muted); margin: 0; }
-  .form .error { font-size: .8rem; color: #dc2626; margin: 0; min-height: 1em; }
+  .error { color: var(--danger); font-size: .82rem; margin: 0 0 12px; min-height: 1.1em; }
+
+  .checkout-success { text-align: center; padding: 14px 0 8px; }
+  .success-icon { font-size: 3rem; margin-bottom: 10px; }
+  .checkout-success h2 { margin: 0 0 8px; }
+  .checkout-success p { color: var(--muted); margin: 0 0 22px; font-size: .92rem; }
 
   /* ---------- 页脚 ---------- */
-  .site-footer { background: #0f172a; color: #cbd5e1; padding: 52px 0 32px; }
+  .site-footer { background: #0f172a; color: #cbd5e1; padding: 48px 0 28px; }
   .footer-top { display: flex; flex-wrap: wrap; gap: 40px; justify-content: space-between; }
-  .footer-brand .logo { color: #fff; }
-  .footer-brand p { color: #94a3b8; max-width: 300px; margin: 12px 0 0; font-size: .9rem; }
-  .footer-cols { display: flex; gap: 56px; flex-wrap: wrap; }
+  .footer-brand .logo { color: #fff; font-size: 1.05rem; }
+  .footer-brand p { color: #94a3b8; max-width: 300px; margin: 12px 0 0; font-size: .88rem; }
+  .footer-cols { display: flex; gap: 52px; flex-wrap: wrap; }
   .footer-cols h4 {
-    margin: 0 0 10px; font-size: .78rem; color: #e2e8f0;
+    margin: 0 0 10px; font-size: .76rem; color: #e2e8f0;
     text-transform: uppercase; letter-spacing: .07em;
   }
-  .footer-cols a { display: block; color: #94a3b8; text-decoration: none; font-size: .9rem; padding: 4px 0; transition: color .2s; }
+  .footer-cols a { display: block; color: #94a3b8; text-decoration: none; font-size: .88rem; padding: 4px 0; transition: color .2s; }
   .footer-cols a:hover { color: #fff; }
   .footer-bottom {
-    border-top: 1px solid #1e293b; margin-top: 36px; padding-top: 22px;
+    border-top: 1px solid #1e293b; margin-top: 34px; padding-top: 20px;
     display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: space-between;
-    font-size: .82rem; color: #64748b;
+    font-size: .8rem; color: #64748b;
   }
   .footer-bottom p { margin: 0; }
 
-  /* ---------- 提示条 ---------- */
+  /* ---------- 轻提示 ---------- */
   .toast {
-    position: fixed; left: 50%; bottom: 28px; z-index: 100;
+    position: fixed; left: 50%; bottom: 28px; z-index: 200;
     transform: translate(-50%, 20px);
     background: #0f172a; color: #fff; padding: 12px 22px; border-radius: 999px;
-    font-size: .88rem; opacity: 0; pointer-events: none;
+    font-size: .86rem; opacity: 0; pointer-events: none;
     transition: opacity .25s, transform .25s;
     box-shadow: 0 12px 30px rgba(15, 23, 42, .3);
+    max-width: 90vw; text-align: center;
   }
   .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
-  /* ---------- 回到顶部 ---------- */
-  .to-top {
-    position: fixed; right: 22px; bottom: 22px; z-index: 90;
-    width: 44px; height: 44px; border-radius: 50%;
-    border: 1px solid var(--border); background: var(--card); color: var(--text);
-    cursor: pointer; font-size: 1.1rem; display: inline-flex;
-    align-items: center; justify-content: center;
-    opacity: 0; transform: translateY(10px); pointer-events: none;
-    transition: opacity .25s, transform .25s, border-color .2s;
-    box-shadow: var(--shadow);
-  }
-  .to-top.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
-  .to-top:hover { border-color: var(--primary); color: var(--primary); }
-
-  /* ---------- 入场动画 ---------- */
-  .reveal { opacity: 0; transform: translateY(18px); transition: opacity .6s, transform .6s; }
-  .reveal.in { opacity: 1; transform: none; }
-  @media (prefers-reduced-motion: reduce) {
-    .reveal { opacity: 1; transform: none; transition: none; }
-    html { scroll-behavior: auto; }
-  }
-
   /* ---------- 响应式 ---------- */
-  @media (max-width: 860px) {
-    .nav {
-      display: none; position: absolute; left: 0; right: 0; top: 64px;
-      flex-direction: column; gap: 0;
-      background: var(--card); border-bottom: 1px solid var(--border);
-      padding: 8px 20px 16px; box-shadow: var(--shadow);
-    }
-    .nav.open { display: flex; }
-    .nav a { padding: 11px 0; border-bottom: 1px solid var(--border); font-size: 1rem; }
-    .nav a:last-child { border-bottom: none; }
-    .menu-btn { display: inline-flex; }
-    .header-inner { position: relative; }
-    .header-actions { margin-left: auto; }
+  @media (max-width: 900px) {
+    .search-wrap { max-width: none; margin-left: 10px; }
   }
-  @media (max-width: 760px) {
-    .footer-cols { gap: 36px; }
+  @media (max-width: 720px) {
+    .search-wrap { display: none; }
+    .header-inner { gap: 8px; }
+    .logo { font-size: 1rem; }
+    .cart-drawer { width: 100%; border-left: none; }
+    .hero { padding: 46px 0 40px; }
   }
-  @media (max-width: 560px) {
-    .stats-inner { grid-template-columns: repeat(2, 1fr); gap: 18px; padding: 32px 0; }
+  @media (max-width: 420px) {
+    .lang-switcher { padding: 8px 8px; font-size: .82rem; }
   }
 </style>
 </head>
-<body id="top">
-
-<a class="skip-link" href="#main" data-i18n="a11y.skip"></a>
+<body>
 
 <!-- ============ 顶栏 ============ -->
 <header class="site-header">
   <div class="container header-inner">
-    <a class="logo" href="#top">🌐 <span data-i18n="brand"></span></a>
+    <a class="logo" href="#">🛍️ <span data-i18n="brand"></span></a>
 
-    <nav class="nav" id="mainNav" data-i18n-attr="aria-label:nav.label">
-      <a href="#features" data-i18n="nav.features"></a>
-      <a href="#workflow" data-i18n="nav.workflow"></a>
-      <a href="#pricing" data-i18n="nav.pricing"></a>
-      <a href="#faq" data-i18n="nav.faq"></a>
-      <a href="#blog" data-i18n="nav.blog"></a>
-      <a href="#contact" data-i18n="nav.contact"></a>
-    </nav>
+    <div class="search-wrap">
+      <input id="searchInput" type="search" data-i18n-attr="placeholder:search.placeholder"
+             aria-label="Search">
+    </div>
 
     <div class="header-actions">
-      <button class="icon-btn" id="themeBtn" type="button"
-              data-i18n-attr="aria-label:theme.toggle" title="Theme">🌙</button>
       <select id="langSwitcher" class="lang-switcher" data-i18n-attr="aria-label:langLabel">
         <option value="zh-CN">简体中文</option>
         <option value="en">English</option>
         <option value="ru">Русский</option>
       </select>
-      <button class="icon-btn menu-btn" id="menuBtn" type="button"
-              data-i18n-attr="aria-label:menu.label" aria-expanded="false">☰</button>
+
+      <button class="icon-btn" id="themeBtn" type="button"
+              data-i18n-attr="aria-label:theme.toggle">🌙</button>
+
+      <button class="icon-btn" id="cartBtn" type="button"
+              data-i18n-attr="aria-label:cart.open">
+        🛒<span class="cart-badge" id="cartBadge">0</span>
+      </button>
     </div>
   </div>
 </header>
 
-<main id="main">
-  <!-- ============ 首屏 ============ -->
+<main>
+  <!-- ============ 首屏横幅 ============ -->
   <section class="hero">
-    <span class="badge" data-i18n="hero.badge"></span>
-    <h1 data-i18n="hero.title"></h1>
-    <p class="lead" data-i18n="hero.subtitle"></p>
-    <div class="cta">
-      <a class="btn primary" href="#pricing" data-i18n="hero.ctaPrimary"></a>
-      <a class="btn ghost" href="#features" data-i18n="hero.ctaSecondary"></a>
-    </div>
-  </section>
-
-  <!-- ============ 数据条 ============ -->
-  <section class="stats">
-    <div class="container stats-inner">
-      <div>
-        <strong class="stat-num" data-count="12800"></strong>
-        <span class="stat-label" data-i18n="stats.usersLabel"></span>
-      </div>
-      <div>
-        <strong class="stat-num" data-count="340"></strong>
-        <span class="stat-label" data-i18n="stats.projectsLabel"></span>
-      </div>
-      <div>
-        <strong class="stat-num" data-count="62"></strong>
-        <span class="stat-label" data-i18n="stats.countriesLabel"></span>
-      </div>
-      <div>
-        <strong class="stat-num" data-count="99" data-suffix="%"></strong>
-        <span class="stat-label" data-i18n="stats.satisfactionLabel"></span>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ Logo 墙 ============ -->
-  <section class="logos">
     <div class="container">
-      <p data-i18n="logos.title"></p>
-      <div class="logo-row">
-        <span>Northwind</span>
-        <span>Bluepeak</span>
-        <span>Vertex</span>
-        <span>Lumen</span>
-        <span>Kestrel</span>
-      </div>
+      <span class="tag" data-i18n="hero.tag"></span>
+      <h1 data-i18n="hero.title"></h1>
+      <p data-i18n="hero.subtitle"></p>
     </div>
   </section>
 
-  <!-- ============ 功能 ============ -->
-  <section id="features" class="section reveal">
+  <!-- ============ 商品列表 ============ -->
+  <section class="section">
     <div class="container">
-      <h2 data-i18n="features.title"></h2>
-      <p class="section-sub" data-i18n="features.subtitle"></p>
-      <div class="grid">
-        <article class="card">
-          <div class="icon">⚡</div>
-          <h3 data-i18n="features.f1.title"></h3>
-          <p data-i18n="features.f1.desc"></p>
-        </article>
-        <article class="card">
-          <div class="icon">🧠</div>
-          <h3 data-i18n="features.f2.title"></h3>
-          <p data-i18n="features.f2.desc"></p>
-        </article>
-        <article class="card">
-          <div class="icon">🌐</div>
-          <h3 data-i18n="features.f3.title"></h3>
-          <p data-i18n="features.f3.desc"></p>
-        </article>
-        <article class="card">
-          <div class="icon">🔤</div>
-          <h3 data-i18n="features.f4.title"></h3>
-          <p data-i18n="features.f4.desc"></p>
-        </article>
-        <article class="card">
-          <div class="icon">🏷️</div>
-          <h3 data-i18n="features.f5.title"></h3>
-          <p data-i18n="features.f5.desc"></p>
-        </article>
-        <article class="card">
-          <div class="icon">♿</div>
-          <h3 data-i18n="features.f6.title"></h3>
-          <p data-i18n="features.f6.desc"></p>
-        </article>
+      <div class="filters" id="filters"></div>
+
+      <div class="section-head">
+        <h2 data-i18n="products.title"></h2>
+        <span class="result-count" id="resultCount"></span>
       </div>
-    </div>
-  </section>
 
-  <!-- ============ 工作流程 ============ -->
-  <section id="workflow" class="section alt reveal">
-    <div class="container">
-      <h2 data-i18n="workflow.title"></h2>
-      <p class="section-sub" data-i18n="workflow.subtitle"></p>
-      <div class="steps">
-        <div class="step">
-          <h3 data-i18n="workflow.s1.title"></h3>
-          <p data-i18n="workflow.s1.desc"></p>
-        </div>
-        <div class="step">
-          <h3 data-i18n="workflow.s2.title"></h3>
-          <p data-i18n="workflow.s2.desc"></p>
-        </div>
-        <div class="step">
-          <h3 data-i18n="workflow.s3.title"></h3>
-          <p data-i18n="workflow.s3.desc"></p>
-        </div>
-        <div class="step">
-          <h3 data-i18n="workflow.s4.title"></h3>
-          <p data-i18n="workflow.s4.desc"></p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ 价格 ============ -->
-  <section id="pricing" class="section reveal">
-    <div class="container">
-      <h2 data-i18n="pricing.title"></h2>
-      <p class="section-sub" data-i18n="pricing.subtitle"></p>
-      <div class="grid">
-        <div class="card plan">
-          <h3 data-i18n="pricing.p1.name"></h3>
-          <div class="price">
-            <span data-i18n="pricing.p1.price"></span><small data-i18n="pricing.p1.period"></small>
-          </div>
-          <ul>
-            <li data-i18n="pricing.p1.f1"></li>
-            <li data-i18n="pricing.p1.f2"></li>
-            <li data-i18n="pricing.p1.f3"></li>
-          </ul>
-          <button class="btn ghost" data-i18n="pricing.p1.cta"></button>
-        </div>
-
-        <div class="card plan featured">
-          <span class="badge-pop" data-i18n="pricing.popular"></span>
-          <h3 data-i18n="pricing.p2.name"></h3>
-          <div class="price">
-            <span data-i18n="pricing.p2.price"></span><small data-i18n="pricing.p2.period"></small>
-          </div>
-          <ul>
-            <li data-i18n="pricing.p2.f1"></li>
-            <li data-i18n="pricing.p2.f2"></li>
-            <li data-i18n="pricing.p2.f3"></li>
-          </ul>
-          <button class="btn primary" data-i18n="pricing.p2.cta"></button>
-        </div>
-
-        <div class="card plan">
-          <h3 data-i18n="pricing.p3.name"></h3>
-          <div class="price">
-            <span data-i18n="pricing.p3.price"></span><small data-i18n="pricing.p3.period"></small>
-          </div>
-          <ul>
-            <li data-i18n="pricing.p3.f1"></li>
-            <li data-i18n="pricing.p3.f2"></li>
-            <li data-i18n="pricing.p3.f3"></li>
-          </ul>
-          <button class="btn ghost" data-i18n="pricing.p3.cta"></button>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ 评价 ============ -->
-  <section id="testimonials" class="section alt reveal">
-    <div class="container">
-      <h2 data-i18n="testimonials.title"></h2>
-      <p class="section-sub" data-i18n="testimonials.subtitle"></p>
-      <div class="grid">
-        <blockquote class="card quote">
-          <p data-i18n="testimonials.t1.text"></p>
-          <footer>
-            <strong data-i18n="testimonials.t1.author"></strong>
-            <span data-i18n="testimonials.t1.role"></span>
-          </footer>
-        </blockquote>
-        <blockquote class="card quote">
-          <p data-i18n="testimonials.t2.text"></p>
-          <footer>
-            <strong data-i18n="testimonials.t2.author"></strong>
-            <span data-i18n="testimonials.t2.role"></span>
-          </footer>
-        </blockquote>
-        <blockquote class="card quote">
-          <p data-i18n="testimonials.t3.text"></p>
-          <footer>
-            <strong data-i18n="testimonials.t3.author"></strong>
-            <span data-i18n="testimonials.t3.role"></span>
-          </footer>
-        </blockquote>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ FAQ ============ -->
-  <section id="faq" class="section reveal">
-    <div class="container">
-      <h2 data-i18n="faq.title"></h2>
-      <p class="section-sub" data-i18n="faq.subtitle"></p>
-      <div class="faq-list">
-        <details class="faq" open>
-          <summary data-i18n="faq.q1"></summary>
-          <p class="faq-body" data-i18n="faq.a1"></p>
-        </details>
-        <details class="faq">
-          <summary data-i18n="faq.q2"></summary>
-          <p class="faq-body" data-i18n="faq.a2"></p>
-        </details>
-        <details class="faq">
-          <summary data-i18n="faq.q3"></summary>
-          <p class="faq-body" data-i18n="faq.a3"></p>
-        </details>
-        <details class="faq">
-          <summary data-i18n="faq.q4"></summary>
-          <p class="faq-body" data-i18n="faq.a4"></p>
-        </details>
-        <details class="faq">
-          <summary data-i18n="faq.q5"></summary>
-          <p class="faq-body" data-i18n="faq.a5"></p>
-        </details>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ 博客 ============ -->
-  <section id="blog" class="section alt reveal">
-    <div class="container">
-      <h2 data-i18n="blog.title"></h2>
-      <p class="section-sub" data-i18n="blog.subtitle"></p>
-      <div class="grid">
-        <article class="card post">
-          <div class="thumb">📝</div>
-          <h3 data-i18n="blog.p1.title"></h3>
-          <p data-i18n="blog.p1.desc"></p>
-          <div class="meta">
-            <span data-i18n="blog.p1.date"></span>
-            <a class="read" href="#blog" data-i18n="blog.readMore"></a>
-          </div>
-        </article>
-        <article class="card post">
-          <div class="thumb">🌍</div>
-          <h3 data-i18n="blog.p2.title"></h3>
-          <p data-i18n="blog.p2.desc"></p>
-          <div class="meta">
-            <span data-i18n="blog.p2.date"></span>
-            <a class="read" href="#blog" data-i18n="blog.readMore"></a>
-          </div>
-        </article>
-        <article class="card post">
-          <div class="thumb">⚙️</div>
-          <h3 data-i18n="blog.p3.title"></h3>
-          <p data-i18n="blog.p3.desc"></p>
-          <div class="meta">
-            <span data-i18n="blog.p3.date"></span>
-            <a class="read" href="#blog" data-i18n="blog.readMore"></a>
-          </div>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ 联系 ============ -->
-  <section id="contact" class="section reveal">
-    <div class="container">
-      <h2 data-i18n="contact.title"></h2>
-      <p class="section-sub" data-i18n="contact.subtitle"></p>
-      <form class="form" id="contactForm" novalidate>
-        <div class="field">
-          <label for="f-name" data-i18n="contact.name"></label>
-          <input id="f-name" name="name" type="text" required
-                 data-i18n-attr="placeholder:contact.namePh">
-        </div>
-        <div class="field">
-          <label for="f-email" data-i18n="contact.email"></label>
-          <input id="f-email" name="email" type="email" required
-                 data-i18n-attr="placeholder:contact.emailPh">
-        </div>
-        <div class="field">
-          <label for="f-msg" data-i18n="contact.message"></label>
-          <textarea id="f-msg" name="message" required
-                    data-i18n-attr="placeholder:contact.messagePh"></textarea>
-        </div>
-        <p class="error" id="formError" role="alert"></p>
-        <button class="btn primary" type="submit" data-i18n="contact.submit"></button>
-        <p class="hint" data-i18n="contact.hint"></p>
-      </form>
+      <div class="product-grid" id="productGrid"></div>
     </div>
   </section>
 </main>
@@ -642,27 +402,28 @@
   <div class="container">
     <div class="footer-top">
       <div class="footer-brand">
-        <div class="logo">🌐 <span data-i18n="brand"></span></div>
+        <div class="logo">🛍️ <span data-i18n="brand"></span></div>
         <p data-i18n="footer.tagline"></p>
       </div>
       <div class="footer-cols">
         <div>
-          <h4 data-i18n="footer.product"></h4>
-          <a href="#features" data-i18n="nav.features"></a>
-          <a href="#pricing" data-i18n="nav.pricing"></a>
-          <a href="#workflow" data-i18n="nav.workflow"></a>
+          <h4 data-i18n="footer.shop"></h4>
+          <a href="#" data-i18n="cat.electronics"></a>
+          <a href="#" data-i18n="cat.clothing"></a>
+          <a href="#" data-i18n="cat.home"></a>
+          <a href="#" data-i18n="cat.accessories"></a>
         </div>
         <div>
-          <h4 data-i18n="footer.resources"></h4>
-          <a href="#faq" data-i18n="nav.faq"></a>
-          <a href="#blog" data-i18n="nav.blog"></a>
-          <a href="#testimonials" data-i18n="nav.testimonials"></a>
+          <h4 data-i18n="footer.help"></h4>
+          <a href="#" data-i18n="footer.shipping"></a>
+          <a href="#" data-i18n="footer.returns"></a>
+          <a href="#" data-i18n="footer.faq"></a>
         </div>
         <div>
           <h4 data-i18n="footer.about"></h4>
-          <a href="#contact" data-i18n="nav.contact"></a>
-          <a href="#top" data-i18n="footer.terms"></a>
-          <a href="#top" data-i18n="footer.privacy"></a>
+          <a href="#" data-i18n="footer.contact"></a>
+          <a href="#" data-i18n="footer.terms"></a>
+          <a href="#" data-i18n="footer.privacy"></a>
         </div>
       </div>
     </div>
@@ -673,467 +434,315 @@
   </div>
 </footer>
 
-<button class="to-top" id="toTop" type="button"
-        data-i18n-attr="aria-label:backTop.label">↑</button>
+<!-- ============ 购物车抽屉 ============ -->
+<div class="overlay" id="overlay"></div>
+<aside class="cart-drawer" id="cartDrawer" aria-hidden="true">
+  <div class="cart-head">
+    <h2 data-i18n="cart.title"></h2>
+    <button class="icon-btn" id="closeCart" type="button"
+            data-i18n-attr="aria-label:cart.close">✕</button>
+  </div>
+  <div class="cart-body" id="cartBody"></div>
+  <div class="cart-foot">
+    <div class="cart-total">
+      <span data-i18n="cart.total"></span>
+      <strong id="cartTotal">$0.00</strong>
+    </div>
+    <button class="btn primary block" id="checkoutBtn" type="button"
+            data-i18n="cart.checkout"></button>
+  </div>
+</aside>
+
+<!-- ============ 结算弹窗 ============ -->
+<div class="modal-overlay" id="checkoutModal">
+  <div class="modal" role="dialog" aria-modal="true">
+    <button class="icon-btn modal-close" id="closeCheckout" type="button"
+            data-i18n-attr="aria-label:checkout.close">✕</button>
+    <div id="checkoutContent"></div>
+  </div>
+</div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 /* =========================================================
-   1. 语言包（中 / 英 / 俄）
+   1. 商品数据（名称 / 描述三种语言）
+   ========================================================= */
+const PRODUCTS = [
+  { id:'p1', cat:'electronics', price:79, emoji:'🎧',
+    name:{zh:'无线蓝牙耳机',en:'Wireless Earbuds',ru:'Беспроводные наушники'},
+    desc:{zh:'主动降噪，30 小时续航。',en:'Active noise cancelling, 30-hour battery.',ru:'Активное шумоподавление, 30 часов работы.'} },
+  { id:'p2', cat:'electronics', price:199, emoji:'⌚',
+    name:{zh:'智能手表',en:'Smart Watch',ru:'Смарт-часы'},
+    desc:{zh:'心率监测，防水设计。',en:'Heart-rate tracking, water resistant.',ru:'Мониторинг пульса, водонепроницаемый корпус.'} },
+  { id:'p3', cat:'electronics', price:39, emoji:'🔋',
+    name:{zh:'便携充电宝',en:'Portable Power Bank',ru:'Портативный павербанк'},
+    desc:{zh:'10000mAh，双向快充。',en:'10000mAh, two-way fast charging.',ru:'10000 мАч, двусторонняя быстрая зарядка.'} },
+  { id:'p4', cat:'electronics', price:129, emoji:'⌨️',
+    name:{zh:'机械键盘',en:'Mechanical Keyboard',ru:'Механическая клавиатура'},
+    desc:{zh:'热插拔轴体，RGB 背光。',en:'Hot-swappable switches, RGB backlight.',ru:'Горячая замена переключателей, RGB-подсветка.'} },
+  { id:'p5', cat:'clothing', price:25, emoji:'👕',
+    name:{zh:'纯棉 T 恤',en:'Cotton T-Shirt',ru:'Хлопковая футболка'},
+    desc:{zh:'精梳棉，版型宽松。',en:'Combed cotton, relaxed fit.',ru:'Чесаный хлопок, свободный крой.'} },
+  { id:'p6', cat:'clothing', price:59, emoji:'👖',
+    name:{zh:'直筒牛仔裤',en:'Straight Denim Jeans',ru:'Прямые джинсы'},
+    desc:{zh:'弹力面料，四季可穿。',en:'Stretch fabric, all-season wear.',ru:'Эластичная ткань, всесезонная модель.'} },
+  { id:'p7', cat:'clothing', price:45, emoji:'🧥',
+    name:{zh:'连帽卫衣',en:'Hooded Sweatshirt',ru:'Худи'},
+    desc:{zh:'加绒内里，舒适保暖。',en:'Fleece-lined, warm and cozy.',ru:'С флисовой подкладкой, тепло и уютно.'} },
+  { id:'p8', cat:'home', price:18, emoji:'🕯️',
+    name:{zh:'香薰蜡烛',en:'Scented Candle',ru:'Ароматическая свеча'},
+    desc:{zh:'天然大豆蜡，燃烧 40 小时。',en:'Natural soy wax, 40-hour burn time.',ru:'Натуральный соевый воск, 40 часов горения.'} },
+  { id:'p9', cat:'home', price:14, emoji:'☕',
+    name:{zh:'陶瓷马克杯',en:'Ceramic Mug',ru:'Керамическая кружка'},
+    desc:{zh:'哑光釉面，350ml 容量。',en:'Matte glaze, 350ml capacity.',ru:'Матовая глазурь, объём 350 мл.'} },
+  { id:'p10', cat:'home', price:22, emoji:'🛋️',
+    name:{zh:'棉麻抱枕',en:'Linen Throw Pillow',ru:'Льняная подушка'},
+    desc:{zh:'可拆洗枕套，45×45cm。',en:'Removable cover, 45×45cm.',ru:'Съёмный чехол, 45×45 см.'} },
+  { id:'p11', cat:'accessories', price:68, emoji:'🎒',
+    name:{zh:'帆布背包',en:'Canvas Backpack',ru:'Тканевый рюкзак'},
+    desc:{zh:'防泼水，15L 容量。',en:'Water-repellent, 15L capacity.',ru:'Водоотталкивающий, объём 15 л.'} },
+  { id:'p12', cat:'accessories', price:35, emoji:'🕶️',
+    name:{zh:'偏光太阳镜',en:'Polarized Sunglasses',ru:'Поляризационные очки'},
+    desc:{zh:'UV400 防护，轻量镜框。',en:'UV400 protection, lightweight frame.',ru:'Защита UV400, лёгкая оправа.'} }
+];
+
+/* =========================================================
+   2. 语言包（中 / 英 / 俄）
    ========================================================= */
 const messages = {
   'zh-CN': {
-    brand: '灵语站',
+    brand: '灵语商城',
     langLabel: '选择语言',
-    'a11y.skip': '跳至主内容',
     'theme.toggle': '切换主题',
-    'menu.label': '打开菜单',
-    'backTop.label': '回到顶部',
-    'nav.label': '主导航',
 
-    'nav.features': '功能',
-    'nav.workflow': '流程',
-    'nav.pricing': '价格',
-    'nav.testimonials': '评价',
-    'nav.faq': '常见问题',
-    'nav.blog': '博客',
-    'nav.contact': '联系我们',
+    'search.placeholder': '搜索商品…',
+    'hero.tag': '🌍 支持中 / 英 / 俄三语',
+    'hero.title': '好物，用你的语言挑选',
+    'hero.subtitle': '浏览、筛选、加入购物车、下单结算——整个流程都随语言实时切换。',
 
-    'hero.badge': '🌍 支持中 / 英 / 俄',
-    'hero.title': '让你的网站说世界的语言',
-    'hero.subtitle': '只需一个下拉框，访客就能用母语浏览你的内容。无需刷新，即时切换。',
-    'hero.ctaPrimary': '免费开始',
-    'hero.ctaSecondary': '查看功能',
+    'products.title': '全部商品',
+    'products.count': '共 {n} 件商品',
+    'products.empty': '没有找到匹配的商品',
+    'products.emptyHint': '换个关键词或分类试试',
+    'products.addToCart': '加入购物车',
 
-    'stats.usersLabel': '活跃用户',
-    'stats.projectsLabel': '项目交付',
-    'stats.countriesLabel': '覆盖国家',
-    'stats.satisfactionLabel': '客户满意度',
+    'cat.all': '全部',
+    'cat.electronics': '电子产品',
+    'cat.clothing': '服装',
+    'cat.home': '家居',
+    'cat.accessories': '配件',
 
-    'logos.title': '受到这些团队的信赖',
+    'cart.open': '打开购物车',
+    'cart.close': '关闭',
+    'cart.title': '购物车',
+    'cart.empty': '购物车还是空的',
+    'cart.emptyHint': '去挑几件喜欢的商品吧',
+    'cart.total': '合计',
+    'cart.checkout': '去结算',
+    'cart.remove': '移除',
+    'cart.emptyToast': '购物车为空，请先添加商品',
 
-    'features.title': '核心功能',
-    'features.subtitle': '一套轻量方案，覆盖多语言站点的常见需求。',
-    'features.f1.title': '即时切换',
-    'features.f1.desc': '点击下拉框即可完成切换，无需刷新页面，体验流畅。',
-    'features.f2.title': '本地记忆',
-    'features.f2.desc': '自动记住访客的语言选择，下次访问直接生效。',
-    'features.f3.title': '浏览器识别',
-    'features.f3.desc': '首次访问时自动匹配浏览器语言，开箱即用。',
-    'features.f4.title': '占位符支持',
-    'features.f4.desc': '词条中可使用 {n} 这类变量，动态内容也能自然翻译。',
-    'features.f5.title': '属性翻译',
-    'features.f5.desc': '输入框占位符、按钮提示等属性值同样可随语言切换。',
-    'features.f6.title': '无障碍友好',
-    'features.f6.desc': '同步更新页面 lang 属性，帮助屏幕阅读器正确朗读内容。',
+    'checkout.title': '确认订单',
+    'checkout.subtitle': '填写收货信息，我们马上为你安排发货。',
+    'checkout.close': '关闭',
+    'checkout.orderSummary': '订单摘要',
+    'checkout.total': '应付总额',
+    'checkout.name': '收货人',
+    'checkout.namePh': '请输入姓名',
+    'checkout.email': '邮箱',
+    'checkout.emailPh': 'you@example.com',
+    'checkout.phone': '联系电话',
+    'checkout.phonePh': '请输入手机号',
+    'checkout.address': '收货地址',
+    'checkout.addressPh': '省 / 市 / 区 / 详细地址',
+    'checkout.submit': '提交订单',
+    'checkout.errorRequired': '请填写所有必填项。',
+    'checkout.errorEmail': '请输入有效的邮箱地址。',
+    'checkout.success': '订单已提交！',
+    'checkout.successDesc': '我们会尽快处理并发送确认邮件。',
+    'checkout.continue': '继续购物',
 
-    'workflow.title': '四步完成接入',
-    'workflow.subtitle': '从引入脚本到上线，通常不超过一个下午。',
-    'workflow.s1.title': '引入脚本',
-    'workflow.s1.desc': '把一小段 i18n 脚本放进页面，或与现有构建流程集成。',
-    'workflow.s2.title': '准备语言包',
-    'workflow.s2.desc': '按语言整理词条，用键名统一管理所有文案。',
-    'workflow.s3.title': '标记内容',
-    'workflow.s3.desc': '给需要翻译的元素加上 data-i18n 等属性即可。',
-    'workflow.s4.title': '上线验证',
-    'workflow.s4.desc': '切换语言逐项检查，确认布局与文案都正确。',
-
-    'pricing.title': '简单透明的价格',
-    'pricing.subtitle': '先免费试用，随时升级。',
-    'pricing.popular': '最受欢迎',
-    'pricing.p1.name': '入门版',
-    'pricing.p1.price': '¥0',
-    'pricing.p1.period': '/ 永久',
-    'pricing.p1.f1': '1 个站点',
-    'pricing.p1.f2': '2 种语言',
-    'pricing.p1.f3': '社区支持',
-    'pricing.p1.cta': '免费使用',
-    'pricing.p2.name': '专业版',
-    'pricing.p2.price': '¥99',
-    'pricing.p2.period': '/ 月',
-    'pricing.p2.f1': '10 个站点',
-    'pricing.p2.f2': '全部语言',
-    'pricing.p2.f3': '优先邮件支持',
-    'pricing.p2.cta': '立即订阅',
-    'pricing.p3.name': '企业版',
-    'pricing.p3.price': '定制',
-    'pricing.p3.period': '',
-    'pricing.p3.f1': '无限站点',
-    'pricing.p3.f2': '私有化部署',
-    'pricing.p3.f3': '专属客户成功经理',
-    'pricing.p3.cta': '联系销售',
-
-    'testimonials.title': '用户怎么说',
-    'testimonials.subtitle': '来自真实团队的使用反馈。',
-    'testimonials.t1.text': '“接入只花了一个下午，第二天海外访客的停留时间就明显提升了。”',
-    'testimonials.t1.author': '李维',
-    'testimonials.t1.role': '某 SaaS 产品负责人',
-    'testimonials.t2.text': '“词条管理和页面切换都很干净，没有引入任何重型框架。”',
-    'testimonials.t2.author': 'Ana Souza',
-    'testimonials.t2.role': '独立开发者',
-    'testimonials.t3.text': '“三种语言同时上线，团队协作成本几乎为零。”',
-    'testimonials.t3.author': '田中 健',
-    'testimonials.t3.role': '电商运营总监',
-
-    'faq.title': '常见问题',
-    'faq.subtitle': '关于多语言支持的常见疑问，都在这里。',
-    'faq.q1': '需要后端支持吗？',
-    'faq.a1': '不需要。纯前端即可实现切换与记忆，语言包也可以直接以静态文件托管。',
-    'faq.q2': '切换语言会刷新页面吗？',
-    'faq.a2': '不会。所有文案在本地渲染，切换时只更新文本与属性，体验平滑。',
-    'faq.q3': '如何新增一种语言？',
-    'faq.a3': '在语言包里增加一个语言代码分组，再把新选项加入下拉框即可。',
-    'faq.q4': '支持 SEO 吗？',
-    'faq.a4': '页面会同步更新 lang 属性；如需更完善的多语言 SEO，可为每种语言提供独立 URL。',
-    'faq.q5': '会不会影响性能？',
-    'faq.a5': '语言包体积很小，切换只做一次 DOM 扫描，对加载速度几乎没有影响。',
-
-    'blog.title': '最新文章',
-    'blog.subtitle': '关于多语言站点实践的一些思考。',
-    'blog.p1.title': '多语言站点的 5 个常见误区',
-    'blog.p1.desc': '从文案长度到日期格式，这些细节往往决定体验好坏。',
-    'blog.p1.date': '2026 年 3 月',
-    'blog.p2.title': '如何设计可维护的语言包',
-    'blog.p2.desc': '键名规划、占位符规范与版本管理的一些建议。',
-    'blog.p2.date': '2026 年 2 月',
-    'blog.p3.title': '本地化不只是翻译',
-    'blog.p3.desc': '货币、度量衡、礼貌用语，都是本地化的一部分。',
-    'blog.p3.date': '2026 年 1 月',
-    'blog.readMore': '阅读全文 →',
-
-    'contact.title': '联系我们',
-    'contact.subtitle': '有疑问或想聊聊定制需求？留下信息，我们会尽快回复。',
-    'contact.name': '姓名',
-    'contact.namePh': '请输入你的姓名',
-    'contact.email': '邮箱',
-    'contact.emailPh': 'you@example.com',
-    'contact.message': '留言',
-    'contact.messagePh': '想了解什么？',
-    'contact.submit': '发送消息',
-    'contact.hint': '此演示不会真正发送邮件。',
-    'contact.errorRequired': '请填写所有必填项。',
-    'contact.errorEmail': '请输入有效的邮箱地址。',
-    'contact.success': '已收到你的消息，感谢联系！',
-
-    'footer.tagline': '让每一次访问都用访客熟悉的语言。',
-    'footer.copy': '© {year} 灵语站 · 保留所有权利。',
-    'footer.updated': '最后更新：',
-    'footer.product': '产品',
-    'footer.resources': '资源',
-    'footer.about': '关于',
-    'footer.terms': '服务条款',
-    'footer.privacy': '隐私政策',
-
+    'toast.added': '已加入购物车：{name}',
+    'toast.removed': '已移除：{name}',
     'toast.switched': '语言已切换为 {lang}',
     'toast.themeDark': '已切换到深色模式',
-    'toast.themeLight': '已切换到浅色模式'
+    'toast.themeLight': '已切换到浅色模式',
+
+    'footer.tagline': '用访客熟悉的语言，卖好每一件商品。',
+    'footer.shop': '商品',
+    'footer.help': '帮助',
+    'footer.about': '关于',
+    'footer.shipping': '配送说明',
+    'footer.returns': '退换货政策',
+    'footer.faq': '常见问题',
+    'footer.contact': '联系我们',
+    'footer.terms': '服务条款',
+    'footer.privacy': '隐私政策',
+    'footer.copy': '© {year} 灵语商城 · 保留所有权利。',
+    'footer.updated': '最后更新：'
   },
 
   en: {
-    brand: 'LinguaSite',
+    brand: 'LinguaShop',
     langLabel: 'Select language',
-    'a11y.skip': 'Skip to main content',
     'theme.toggle': 'Toggle theme',
-    'menu.label': 'Open menu',
-    'backTop.label': 'Back to top',
-    'nav.label': 'Primary navigation',
 
-    'nav.features': 'Features',
-    'nav.workflow': 'Workflow',
-    'nav.pricing': 'Pricing',
-    'nav.testimonials': 'Testimonials',
-    'nav.faq': 'FAQ',
-    'nav.blog': 'Blog',
-    'nav.contact': 'Contact',
+    'search.placeholder': 'Search products…',
+    'hero.tag': '🌍 Chinese / English / Russian',
+    'hero.title': 'Shop in the language you think in',
+    'hero.subtitle': 'Browse, filter, add to cart and check out — the whole flow switches languages live.',
 
-    'hero.badge': '🌍 Available in Chinese / English / Russian',
-    'hero.title': "Make your website speak the world's languages",
-    'hero.subtitle': 'One dropdown is all it takes. Visitors read your content in their own language — no reload, instant switch.',
-    'hero.ctaPrimary': 'Get started free',
-    'hero.ctaSecondary': 'See features',
+    'products.title': 'All products',
+    'products.count': '{n} products',
+    'products.empty': 'No matching products found',
+    'products.emptyHint': 'Try another keyword or category',
+    'products.addToCart': 'Add to cart',
 
-    'stats.usersLabel': 'Active users',
-    'stats.projectsLabel': 'Projects delivered',
-    'stats.countriesLabel': 'Countries covered',
-    'stats.satisfactionLabel': 'Customer satisfaction',
+    'cat.all': 'All',
+    'cat.electronics': 'Electronics',
+    'cat.clothing': 'Clothing',
+    'cat.home': 'Home',
+    'cat.accessories': 'Accessories',
 
-    'logos.title': 'Trusted by these teams',
+    'cart.open': 'Open cart',
+    'cart.close': 'Close',
+    'cart.title': 'Your cart',
+    'cart.empty': 'Your cart is empty',
+    'cart.emptyHint': 'Go find something you like',
+    'cart.total': 'Total',
+    'cart.checkout': 'Checkout',
+    'cart.remove': 'Remove',
+    'cart.emptyToast': 'Your cart is empty — add something first',
 
-    'features.title': 'Core features',
-    'features.subtitle': 'A lightweight setup covering the everyday needs of a multilingual site.',
-    'features.f1.title': 'Instant switching',
-    'features.f1.desc': 'Pick a language and the page updates on the spot — no reload required.',
-    'features.f2.title': 'Remembered choice',
-    'features.f2.desc': "The visitor's language preference is stored and applied on their next visit.",
-    'features.f3.title': 'Browser detection',
-    'features.f3.desc': 'On first visit, the browser language is matched automatically.',
-    'features.f4.title': 'Variable support',
-    'features.f4.desc': 'Placeholders like {n} keep dynamic data reading naturally in every language.',
-    'features.f5.title': 'Attribute translation',
-    'features.f5.desc': 'Placeholders, tooltips and other attribute values switch along with the page.',
-    'features.f6.title': 'Accessibility friendly',
-    'features.f6.desc': 'The page lang attribute stays in sync so screen readers pronounce text correctly.',
+    'checkout.title': 'Confirm your order',
+    'checkout.subtitle': "Enter your delivery details and we'll get it moving.",
+    'checkout.close': 'Close',
+    'checkout.orderSummary': 'Order summary',
+    'checkout.total': 'Amount due',
+    'checkout.name': 'Full name',
+    'checkout.namePh': 'Your name',
+    'checkout.email': 'Email',
+    'checkout.emailPh': 'you@example.com',
+    'checkout.phone': 'Phone',
+    'checkout.phonePh': 'Your phone number',
+    'checkout.address': 'Shipping address',
+    'checkout.addressPh': 'Street, city, postal code',
+    'checkout.submit': 'Place order',
+    'checkout.errorRequired': 'Please fill in all required fields.',
+    'checkout.errorEmail': 'Please enter a valid email address.',
+    'checkout.success': 'Order placed!',
+    'checkout.successDesc': "We'll process it and send a confirmation email shortly.",
+    'checkout.continue': 'Continue shopping',
 
-    'workflow.title': 'Up and running in four steps',
-    'workflow.subtitle': 'From adding the script to launch, usually within a single afternoon.',
-    'workflow.s1.title': 'Add the script',
-    'workflow.s1.desc': 'Drop a small i18n script into the page, or wire it into your build.',
-    'workflow.s2.title': 'Prepare language packs',
-    'workflow.s2.desc': 'Organize strings by language and manage everything by key.',
-    'workflow.s3.title': 'Mark up content',
-    'workflow.s3.desc': 'Add data-i18n and friends to the elements that need translating.',
-    'workflow.s4.title': 'Verify before launch',
-    'workflow.s4.desc': 'Switch languages and check that layout and copy both look right.',
-
-    'pricing.title': 'Simple, transparent pricing',
-    'pricing.subtitle': "Start for free, upgrade whenever you're ready.",
-    'pricing.popular': 'Most popular',
-    'pricing.p1.name': 'Starter',
-    'pricing.p1.price': '$0',
-    'pricing.p1.period': '/ forever',
-    'pricing.p1.f1': '1 website',
-    'pricing.p1.f2': '2 languages',
-    'pricing.p1.f3': 'Community support',
-    'pricing.p1.cta': 'Use for free',
-    'pricing.p2.name': 'Pro',
-    'pricing.p2.price': '$14',
-    'pricing.p2.period': '/ month',
-    'pricing.p2.f1': '10 websites',
-    'pricing.p2.f2': 'All languages',
-    'pricing.p2.f3': 'Priority email support',
-    'pricing.p2.cta': 'Subscribe now',
-    'pricing.p3.name': 'Enterprise',
-    'pricing.p3.price': 'Custom',
-    'pricing.p3.period': '',
-    'pricing.p3.f1': 'Unlimited websites',
-    'pricing.p3.f2': 'Self-hosted deployment',
-    'pricing.p3.f3': 'Dedicated success manager',
-    'pricing.p3.cta': 'Talk to sales',
-
-    'testimonials.title': 'What people say',
-    'testimonials.subtitle': 'Feedback from real teams.',
-    'testimonials.t1.text': '“We integrated it in one afternoon, and international visitors started staying longer the very next day.”',
-    'testimonials.t1.author': 'Wei Li',
-    'testimonials.t1.role': 'Head of Product, a SaaS company',
-    'testimonials.t2.text': '“Both the string management and the switching are clean — no heavy framework required.”',
-    'testimonials.t2.author': 'Ana Souza',
-    'testimonials.t2.role': 'Indie developer',
-    'testimonials.t3.text': '“We shipped three languages at once with almost zero coordination overhead.”',
-    'testimonials.t3.author': 'Ken Tanaka',
-    'testimonials.t3.role': 'E-commerce Operations Director',
-
-    'faq.title': 'Frequently asked questions',
-    'faq.subtitle': 'Common questions about multilingual support, answered.',
-    'faq.q1': 'Does it need a backend?',
-    'faq.a1': 'No. Switching and preference memory run purely in the browser, and language packs can be served as static files.',
-    'faq.q2': 'Does switching reload the page?',
-    'faq.a2': 'No. Everything is rendered locally; switching only updates text and attributes, so the experience stays smooth.',
-    'faq.q3': 'How do I add a new language?',
-    'faq.a3': 'Add a new language-code group to the language pack, then add the option to the dropdown.',
-    'faq.q4': 'Is it SEO friendly?',
-    'faq.a4': 'The page lang attribute stays in sync. For fuller multilingual SEO, serve each language on its own URL.',
-    'faq.q5': 'Will it hurt performance?',
-    'faq.a5': 'Language packs are tiny and switching does a single DOM scan — virtually no impact on load speed.',
-
-    'blog.title': 'Latest articles',
-    'blog.subtitle': 'Notes on building multilingual sites.',
-    'blog.p1.title': 'Five common pitfalls of multilingual sites',
-    'blog.p1.desc': 'From copy length to date formats, these details often decide the experience.',
-    'blog.p1.date': 'March 2026',
-    'blog.p2.title': 'Designing maintainable language packs',
-    'blog.p2.desc': 'Notes on key naming, placeholder conventions and versioning.',
-    'blog.p2.date': 'February 2026',
-    'blog.p3.title': 'Localization is more than translation',
-    'blog.p3.desc': 'Currency, units of measure and tone are all part of localization.',
-    'blog.p3.date': 'January 2026',
-    'blog.readMore': 'Read more →',
-
-    'contact.title': 'Get in touch',
-    'contact.subtitle': "Questions or a custom request? Leave your details and we'll get back to you shortly.",
-    'contact.name': 'Name',
-    'contact.namePh': 'Your name',
-    'contact.email': 'Email',
-    'contact.emailPh': 'you@example.com',
-    'contact.message': 'Message',
-    'contact.messagePh': 'What would you like to know?',
-    'contact.submit': 'Send message',
-    'contact.hint': "This demo doesn't actually send email.",
-    'contact.errorRequired': 'Please fill in all required fields.',
-    'contact.errorEmail': 'Please enter a valid email address.',
-    'contact.success': 'Your message was received. Thanks for reaching out!',
-
-    'footer.tagline': "Let every visit happen in the visitor's own language.",
-    'footer.copy': '© {year} LinguaSite · All rights reserved.',
-    'footer.updated': 'Last updated:',
-    'footer.product': 'Product',
-    'footer.resources': 'Resources',
-    'footer.about': 'About',
-    'footer.terms': 'Terms of service',
-    'footer.privacy': 'Privacy policy',
-
+    'toast.added': 'Added to cart: {name}',
+    'toast.removed': 'Removed: {name}',
     'toast.switched': 'Language switched to {lang}',
     'toast.themeDark': 'Switched to dark mode',
-    'toast.themeLight': 'Switched to light mode'
+    'toast.themeLight': 'Switched to light mode',
+
+    'footer.tagline': 'Sell well, in the language your visitors already speak.',
+    'footer.shop': 'Shop',
+    'footer.help': 'Help',
+    'footer.about': 'About',
+    'footer.shipping': 'Shipping',
+    'footer.returns': 'Returns',
+    'footer.faq': 'FAQ',
+    'footer.contact': 'Contact us',
+    'footer.terms': 'Terms of service',
+    'footer.privacy': 'Privacy policy',
+    'footer.copy': '© {year} LinguaShop · All rights reserved.',
+    'footer.updated': 'Last updated:'
   },
 
   ru: {
-    brand: 'LinguaSite',
+    brand: 'LinguaShop',
     langLabel: 'Выбор языка',
-    'a11y.skip': 'Перейти к основному содержимому',
     'theme.toggle': 'Переключить тему',
-    'menu.label': 'Открыть меню',
-    'backTop.label': 'Наверх',
-    'nav.label': 'Основная навигация',
 
-    'nav.features': 'Возможности',
-    'nav.workflow': 'Процесс',
-    'nav.pricing': 'Цены',
-    'nav.testimonials': 'Отзывы',
-    'nav.faq': 'Вопросы',
-    'nav.blog': 'Блог',
-    'nav.contact': 'Контакты',
+    'search.placeholder': 'Поиск товаров…',
+    'hero.tag': '🌍 Китайский / английский / русский',
+    'hero.title': 'Покупайте на языке, на котором думаете',
+    'hero.subtitle': 'Просмотр, фильтр, корзина и оформление — весь процесс переключается вместе с языком.',
 
-    'hero.badge': '🌍 Доступно на китайском / английском / русском',
-    'hero.title': 'Заставьте свой сайт говорить на языках мира',
-    'hero.subtitle': 'Достаточно одного выпадающего списка. Посетители читают контент на родном языке — без перезагрузки, мгновенное переключение.',
-    'hero.ctaPrimary': 'Начать бесплатно',
-    'hero.ctaSecondary': 'Посмотреть возможности',
+    'products.title': 'Все товары',
+    'products.count': 'Товаров: {n}',
+    'products.empty': 'Подходящих товаров не найдено',
+    'products.emptyHint': 'Попробуйте другое слово или категорию',
+    'products.addToCart': 'В корзину',
 
-    'stats.usersLabel': 'Активных пользователей',
-    'stats.projectsLabel': 'Проектов выполнено',
-    'stats.countriesLabel': 'Стран охвачено',
-    'stats.satisfactionLabel': 'Удовлетворённость клиентов',
+    'cat.all': 'Все',
+    'cat.electronics': 'Электроника',
+    'cat.clothing': 'Одежда',
+    'cat.home': 'Дом',
+    'cat.accessories': 'Аксессуары',
 
-    'logos.title': 'Нам доверяют эти команды',
+    'cart.open': 'Открыть корзину',
+    'cart.close': 'Закрыть',
+    'cart.title': 'Ваша корзина',
+    'cart.empty': 'Корзина пуста',
+    'cart.emptyHint': 'Найдите что-нибудь по душе',
+    'cart.total': 'Итого',
+    'cart.checkout': 'Оформить',
+    'cart.remove': 'Удалить',
+    'cart.emptyToast': 'Корзина пуста — сначала добавьте товар',
 
-    'features.title': 'Основные возможности',
-    'features.subtitle': 'Лёгкое решение, покрывающее повседневные потребности многоязычного сайта.',
-    'features.f1.title': 'Мгновенное переключение',
-    'features.f1.desc': 'Выберите язык — и страница обновится на месте, без перезагрузки.',
-    'features.f2.title': 'Запоминание выбора',
-    'features.f2.desc': 'Языковые предпочтения посетителя сохраняются и применяются при следующем визите.',
-    'features.f3.title': 'Определение языка браузера',
-    'features.f3.desc': 'При первом визите язык браузера подставляется автоматически.',
-    'features.f4.title': 'Поддержка переменных',
-    'features.f4.desc': 'Плейсхолдеры вроде {n} позволяют динамическим данным звучать естественно на любом языке.',
-    'features.f5.title': 'Перевод атрибутов',
-    'features.f5.desc': 'Плейсхолдеры, подсказки и другие значения атрибутов переключаются вместе со страницей.',
-    'features.f6.title': 'Доступность',
-    'features.f6.desc': 'Атрибут lang страницы синхронизируется, чтобы скринридеры правильно читали текст.',
+    'checkout.title': 'Подтверждение заказа',
+    'checkout.subtitle': 'Укажите данные доставки, и мы сразу начнём сборку.',
+    'checkout.close': 'Закрыть',
+    'checkout.orderSummary': 'Состав заказа',
+    'checkout.total': 'К оплате',
+    'checkout.name': 'Получатель',
+    'checkout.namePh': 'Ваше имя',
+    'checkout.email': 'Email',
+    'checkout.emailPh': 'you@example.com',
+    'checkout.phone': 'Телефон',
+    'checkout.phonePh': 'Номер телефона',
+    'checkout.address': 'Адрес доставки',
+    'checkout.addressPh': 'Улица, город, индекс',
+    'checkout.submit': 'Оформить заказ',
+    'checkout.errorRequired': 'Пожалуйста, заполните все обязательные поля.',
+    'checkout.errorEmail': 'Введите корректный адрес электронной почты.',
+    'checkout.success': 'Заказ оформлен!',
+    'checkout.successDesc': 'Мы обработаем его и скоро отправим подтверждение на почту.',
+    'checkout.continue': 'Продолжить покупки',
 
-    'workflow.title': 'Четыре шага до запуска',
-    'workflow.subtitle': 'От подключения скрипта до публикации — обычно за один рабочий день.',
-    'workflow.s1.title': 'Подключите скрипт',
-    'workflow.s1.desc': 'Добавьте небольшой i18n-скрипт на страницу или включите его в сборку.',
-    'workflow.s2.title': 'Подготовьте языковые пакеты',
-    'workflow.s2.desc': 'Разложите строки по языкам и управляйте всем по ключам.',
-    'workflow.s3.title': 'Разметьте контент',
-    'workflow.s3.desc': 'Добавьте data-i18n и другие атрибуты элементам, требующим перевода.',
-    'workflow.s4.title': 'Проверьте перед запуском',
-    'workflow.s4.desc': 'Переключайте языки и проверяйте, что вёрстка и тексты в порядке.',
-
-    'pricing.title': 'Простые и прозрачные цены',
-    'pricing.subtitle': 'Начните бесплатно, обновитесь, когда будете готовы.',
-    'pricing.popular': 'Самый популярный',
-    'pricing.p1.name': 'Начальный',
-    'pricing.p1.price': '$0',
-    'pricing.p1.period': '/ навсегда',
-    'pricing.p1.f1': '1 сайт',
-    'pricing.p1.f2': '2 языка',
-    'pricing.p1.f3': 'Поддержка сообщества',
-    'pricing.p1.cta': 'Использовать бесплатно',
-    'pricing.p2.name': 'Профессиональный',
-    'pricing.p2.price': '$14',
-    'pricing.p2.period': '/ в месяц',
-    'pricing.p2.f1': '10 сайтов',
-    'pricing.p2.f2': 'Все языки',
-    'pricing.p2.f3': 'Приоритетная поддержка по почте',
-    'pricing.p2.cta': 'Подписаться',
-    'pricing.p3.name': 'Корпоративный',
-    'pricing.p3.price': 'По запросу',
-    'pricing.p3.period': '',
-    'pricing.p3.f1': 'Неограниченное число сайтов',
-    'pricing.p3.f2': 'Развёртывание на своих серверах',
-    'pricing.p3.f3': 'Персональный менеджер',
-    'pricing.p3.cta': 'Связаться с отделом продаж',
-
-    'testimonials.title': 'Отзывы пользователей',
-    'testimonials.subtitle': 'Обратная связь от реальных команд.',
-    'testimonials.t1.text': '«Интеграция заняла один день, а уже на следующий день иностранные посетители стали задерживаться заметно дольше.»',
-    'testimonials.t1.author': 'Вэй Ли',
-    'testimonials.t1.role': 'Руководитель продукта, SaaS-компания',
-    'testimonials.t2.text': '«И управление текстами, и переключение сделаны аккуратно — никаких тяжёлых фреймворков.»',
-    'testimonials.t2.author': 'Ана Соуза',
-    'testimonials.t2.role': 'Независимый разработчик',
-    'testimonials.t3.text': '«Мы запустили три языка сразу, и затраты на координацию команды были практически нулевыми.»',
-    'testimonials.t3.author': 'Кэн Танака',
-    'testimonials.t3.role': 'Директор по операциям, e-commerce',
-
-    'faq.title': 'Часто задаваемые вопросы',
-    'faq.subtitle': 'Ответы на частые вопросы о многоязычной поддержке.',
-    'faq.q1': 'Нужен ли бэкенд?',
-    'faq.a1': 'Нет. Переключение и запоминание выбора работают на стороне браузера, а языковые пакеты можно раздавать как статические файлы.',
-    'faq.q2': 'Перезагружается ли страница при смене языка?',
-    'faq.a2': 'Нет. Всё рендерится локально: при переключении обновляются только тексты и атрибуты, поэтому переход плавный.',
-    'faq.q3': 'Как добавить новый язык?',
-    'faq.a3': 'Добавьте группу с новым кодом языка в языковой пакет, затем включите пункт в выпадающий список.',
-    'faq.q4': 'Это полезно для SEO?',
-    'faq.a4': 'Атрибут lang страницы синхронизируется. Для полноценного многоязычного SEO лучше отдавать каждому языку отдельный URL.',
-    'faq.q5': 'Это скажется на производительности?',
-    'faq.a5': 'Языковые пакеты компактны, а при переключении выполняется один проход по DOM — на скорость загрузки почти не влияет.',
-
-    'blog.title': 'Последние статьи',
-    'blog.subtitle': 'Заметки о создании многоязычных сайтов.',
-    'blog.p1.title': 'Пять типичных ошибок многоязычных сайтов',
-    'blog.p1.desc': 'От длины текста до форматов дат — эти детали часто решают, каким будет опыт.',
-    'blog.p1.date': 'Март 2026',
-    'blog.p2.title': 'Как проектировать поддерживаемые языковые пакеты',
-    'blog.p2.desc': 'Советы по именованию ключей, конвенциям плейсхолдеров и версионированию.',
-    'blog.p2.date': 'Февраль 2026',
-    'blog.p3.title': 'Локализация — это не только перевод',
-    'blog.p3.desc': 'Валюта, единицы измерения и тон общения — всё это часть локализации.',
-    'blog.p3.date': 'Январь 2026',
-    'blog.readMore': 'Читать далее →',
-
-    'contact.title': 'Свяжитесь с нами',
-    'contact.subtitle': 'Есть вопросы или нужен индивидуальный запрос? Оставьте контакты, и мы скоро ответим.',
-    'contact.name': 'Имя',
-    'contact.namePh': 'Ваше имя',
-    'contact.email': 'Email',
-    'contact.emailPh': 'you@example.com',
-    'contact.message': 'Сообщение',
-    'contact.messagePh': 'Что бы вы хотели узнать?',
-    'contact.submit': 'Отправить сообщение',
-    'contact.hint': 'Эта демонстрация не отправляет письма на самом деле.',
-    'contact.errorRequired': 'Пожалуйста, заполните все обязательные поля.',
-    'contact.errorEmail': 'Введите корректный адрес электронной почты.',
-    'contact.success': 'Сообщение получено. Спасибо за обращение!',
-
-    'footer.tagline': 'Пусть каждый визит проходит на языке посетителя.',
-    'footer.copy': '© {year} LinguaSite · Все права защищены.',
-    'footer.updated': 'Обновлено:',
-    'footer.product': 'Продукт',
-    'footer.resources': 'Ресурсы',
-    'footer.about': 'О нас',
-    'footer.terms': 'Условия использования',
-    'footer.privacy': 'Политика конфиденциальности',
-
+    'toast.added': 'Добавлено в корзину: {name}',
+    'toast.removed': 'Удалено: {name}',
     'toast.switched': 'Язык переключён на {lang}',
     'toast.themeDark': 'Включена тёмная тема',
-    'toast.themeLight': 'Включена светлая тема'
+    'toast.themeLight': 'Включена светлая тема',
+
+    'footer.tagline': 'Продавайте хорошо — на языке, который понимает посетитель.',
+    'footer.shop': 'Магазин',
+    'footer.help': 'Помощь',
+    'footer.about': 'О нас',
+    'footer.shipping': 'Доставка',
+    'footer.returns': 'Возврат',
+    'footer.faq': 'Вопросы и ответы',
+    'footer.contact': 'Связаться с нами',
+    'footer.terms': 'Условия использования',
+    'footer.privacy': 'Политика конфиденциальности',
+    'footer.copy': '© {year} LinguaShop · Все права защищены.',
+    'footer.updated': 'Обновлено:'
   }
 };
 
-/* =========================================================
-   2. i18n 核心
-   ========================================================= */
-const STORAGE_KEY = 'site-lang';
-const THEME_KEY = 'site-theme';
+const CATEGORIES = ['all', 'electronics', 'clothing', 'home', 'accessories'];
+const LANG_SHORT = { 'zh-CN': 'zh', en: 'en', ru: 'ru' };
+const LANG_NAMES = { 'zh-CN': '简体中文', en: 'English', ru: 'Русский' };
+const STORAGE_LANG = 'shop-lang';
+const STORAGE_THEME = 'shop-theme';
+const STORAGE_CART = 'shop-cart';
 const FALLBACK = 'zh-CN';
-const langNames = { 'zh-CN': '简体中文', en: 'English', ru: 'Русский' };
-let currentLang = FALLBACK;
 
+let currentLang = FALLBACK;
+const state = { cart: {}, category: 'all', search: '' };
+let checkoutStep = 'form';
+
+/* =========================================================
+   3. i18n 工具
+   ========================================================= */
 function t(key, vars) {
   const dict = messages[currentLang] || {};
   const base = messages[FALLBACK] || {};
@@ -1146,23 +755,13 @@ function t(key, vars) {
   return str;
 }
 
-function formatVars(raw) {
-  const out = {};
-  const nf = new Intl.NumberFormat(currentLang);
-  for (const k in raw) {
-    out[k] = typeof raw[k] === 'number' ? nf.format(raw[k]) : raw[k];
-  }
-  return out;
-}
-
 function applyI18n(root) {
   root = root || document;
 
   root.querySelectorAll('[data-i18n]').forEach(function (el) {
     let vars = null;
     if (el.dataset.i18nVars) {
-      try { vars = formatVars(JSON.parse(el.dataset.i18nVars)); }
-      catch (e) { vars = null; }
+      try { vars = JSON.parse(el.dataset.i18nVars); } catch (e) {}
     }
     el.textContent = t(el.dataset.i18n, vars);
   });
@@ -1182,44 +781,350 @@ function applyI18n(root) {
   });
 }
 
-/* ---------- 统计数字渲染 ---------- */
-function renderStats() {
-  const nf = new Intl.NumberFormat(currentLang);
-  document.querySelectorAll('[data-count]').forEach(function (el) {
-    el.textContent = nf.format(Number(el.dataset.count)) + (el.dataset.suffix || '');
+function pName(p) { return p.name[LANG_SHORT[currentLang]] || p.name.en; }
+function pDesc(p) { return p.desc[LANG_SHORT[currentLang]] || p.desc.en; }
+
+function formatPrice(usd) {
+  try {
+    return new Intl.NumberFormat(currentLang, {
+      style: 'currency', currency: 'USD', maximumFractionDigits: 2
+    }).format(usd);
+  } catch (e) {
+    return '$' + usd.toFixed(2);
+  }
+}
+
+/* =========================================================
+   4. 商品渲染
+   ========================================================= */
+function renderFilters() {
+  const box = document.getElementById('filters');
+  box.innerHTML = '';
+  CATEGORIES.forEach(function (cat) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'chip' + (state.category === cat ? ' active' : '');
+    btn.textContent = t('cat.' + cat);
+    btn.dataset.cat = cat;
+    btn.addEventListener('click', function () {
+      state.category = cat;
+      renderFilters();
+      renderProducts();
+    });
+    box.appendChild(btn);
   });
 }
 
-function animateStats() {
-  const nf = new Intl.NumberFormat(currentLang);
-  document.querySelectorAll('[data-count]').forEach(function (el) {
-    const target = Number(el.dataset.count);
-    const suffix = el.dataset.suffix || '';
-    if (!isFinite(target)) return;
-    const dur = 1100;
-    const start = performance.now();
-    function frame(now) {
-      const p = Math.min((now - start) / dur, 1);
-      const eased = 1 - Math.pow(1 - p, 3);
-      el.textContent = nf.format(Math.round(target * eased)) + suffix;
-      if (p < 1) requestAnimationFrame(frame);
-      else el.textContent = nf.format(target) + suffix;
+function getVisibleProducts() {
+  const q = state.search.trim().toLowerCase();
+  return PRODUCTS.filter(function (p) {
+    if (state.category !== 'all' && p.cat !== state.category) return false;
+    if (!q) return true;
+    const hay = [
+      p.name.zh, p.name.en, p.name.ru,
+      p.desc.zh, p.desc.en, p.desc.ru
+    ].join(' ').toLowerCase();
+    return hay.indexOf(q) !== -1;
+  });
+}
+
+function renderProducts() {
+  const grid = document.getElementById('productGrid');
+  const list = getVisibleProducts();
+
+  document.getElementById('resultCount').textContent =
+    t('products.count', { n: list.length });
+
+  if (!list.length) {
+    grid.innerHTML =
+      '<div class="empty-state" style="grid-column:1/-1">' +
+        '<span class="big">🔍</span>' +
+        '<p style="margin:0 0 4px;font-weight:600">' + esc(t('products.empty')) + '</p>' +
+        '<p style="margin:0">' + esc(t('products.emptyHint')) + '</p>' +
+      '</div>';
+    return;
+  }
+
+  grid.innerHTML = list.map(function (p) {
+    return '' +
+      '<article class="product-card">' +
+        '<div class="product-thumb">' + p.emoji + '</div>' +
+        '<div class="product-body">' +
+          '<span class="product-cat">' + esc(t('cat.' + p.cat)) + '</span>' +
+          '<h3>' + esc(pName(p)) + '</h3>' +
+          '<p class="product-desc">' + esc(pDesc(p)) + '</p>' +
+          '<div class="product-foot">' +
+            '<span class="price">' + esc(formatPrice(p.price)) + '</span>' +
+            '<button class="btn primary sm add-btn" type="button" data-id="' + p.id + '">' +
+              esc(t('products.addToCart')) +
+            '</button>' +
+          '</div>' +
+        '</div>' +
+      '</article>';
+  }).join('');
+}
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+
+/* =========================================================
+   5. 购物车
+   ========================================================= */
+function findProduct(id) {
+  return PRODUCTS.find(function (p) { return p.id === id; });
+}
+
+function cartEntries() {
+  return Object.keys(state.cart)
+    .map(function (id) { return { product: findProduct(id), qty: state.cart[id] }; })
+    .filter(function (e) { return e.product && e.qty > 0; });
+}
+
+function cartCount() {
+  return Object.keys(state.cart).reduce(function (sum, id) {
+    return sum + (state.cart[id] || 0);
+  }, 0);
+}
+
+function cartTotal() {
+  return cartEntries().reduce(function (sum, e) {
+    return sum + e.product.price * e.qty;
+  }, 0);
+}
+
+function saveCart() {
+  try { localStorage.setItem(STORAGE_CART, JSON.stringify(state.cart)); } catch (e) {}
+}
+
+function loadCart() {
+  try {
+    const raw = localStorage.getItem(STORAGE_CART);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object') {
+        Object.keys(parsed).forEach(function (id) {
+          if (findProduct(id) && parsed[id] > 0) state.cart[id] = parsed[id];
+        });
+      }
     }
-    requestAnimationFrame(frame);
+  } catch (e) {}
+}
+
+function updateCartBadge() {
+  const badge = document.getElementById('cartBadge');
+  const n = cartCount();
+  badge.textContent = String(n);
+  badge.classList.toggle('show', n > 0);
+}
+
+function addToCart(id) {
+  const p = findProduct(id);
+  if (!p) return;
+  state.cart[id] = (state.cart[id] || 0) + 1;
+  saveCart();
+  renderCart();
+  updateCartBadge();
+  showToast(t('toast.added', { name: pName(p) }));
+}
+
+function changeQty(id, delta) {
+  if (!state.cart[id]) return;
+  const next = state.cart[id] + delta;
+  if (next <= 0) {
+    delete state.cart[id];
+  } else {
+    state.cart[id] = next;
+  }
+  saveCart();
+  renderCart();
+  updateCartBadge();
+}
+
+function removeFromCart(id) {
+  const p = findProduct(id);
+  if (!p || !state.cart[id]) return;
+  delete state.cart[id];
+  saveCart();
+  renderCart();
+  updateCartBadge();
+  showToast(t('toast.removed', { name: pName(p) }));
+}
+
+function renderCart() {
+  const body = document.getElementById('cartBody');
+  const entries = cartEntries();
+
+  if (!entries.length) {
+    body.innerHTML =
+      '<div class="cart-empty">' +
+        '<span class="big">🛒</span>' +
+        '<p style="margin:0 0 4px;font-weight:600">' + esc(t('cart.empty')) + '</p>' +
+        '<p style="margin:0">' + esc(t('cart.emptyHint')) + '</p>' +
+      '</div>';
+  } else {
+    body.innerHTML = entries.map(function (e) {
+      const p = e.product;
+      const line = p.price * e.qty;
+      return '' +
+        '<div class="cart-item">' +
+          '<div class="cart-thumb">' + p.emoji + '</div>' +
+          '<div class="cart-item-info">' +
+            '<h4>' + esc(pName(p)) + '</h4>' +
+            '<span class="unit">' + esc(formatPrice(p.price)) + '</span>' +
+          '</div>' +
+          '<div class="cart-item-right">' +
+            '<div class="qty">' +
+              '<button type="button" data-act="dec" data-id="' + p.id + '">−</button>' +
+              '<span>' + e.qty + '</span>' +
+              '<button type="button" data-act="inc" data-id="' + p.id + '">+</button>' +
+            '</div>' +
+            '<span class="line-total">' + esc(formatPrice(line)) + '</span>' +
+            '<button class="remove-btn" type="button" data-act="remove" data-id="' + p.id + '">' +
+              esc(t('cart.remove')) +
+            '</button>' +
+          '</div>' +
+        '</div>';
+    }).join('');
+  }
+
+  document.getElementById('cartTotal').textContent = formatPrice(cartTotal());
+}
+
+/* =========================================================
+   6. 结算流程
+   ========================================================= */
+function openCheckout() {
+  if (!cartCount()) {
+    showToast(t('cart.emptyToast'));
+    return;
+  }
+  closeCart();
+  checkoutStep = 'form';
+  renderCheckout();
+  document.getElementById('checkoutModal').classList.add('open');
+}
+
+function closeCheckout() {
+  document.getElementById('checkoutModal').classList.remove('open');
+}
+
+function renderCheckout() {
+  const box = document.getElementById('checkoutContent');
+
+  if (checkoutStep === 'success') {
+    box.innerHTML =
+      '<div class="checkout-success">' +
+        '<div class="success-icon">✅</div>' +
+        '<h2>' + esc(t('checkout.success')) + '</h2>' +
+        '<p>' + esc(t('checkout.successDesc')) + '</p>' +
+        '<button class="btn primary" id="continueShopping" type="button">' +
+          esc(t('checkout.continue')) +
+        '</button>' +
+      '</div>';
+    document.getElementById('continueShopping').addEventListener('click', function () {
+      closeCheckout();
+      checkoutStep = 'form';
+    });
+    return;
+  }
+
+  const entries = cartEntries();
+  const rows = entries.map(function (e) {
+    return '<div class="order-row">' +
+      '<span class="name">' + esc(pName(e.product)) + ' × ' + e.qty + '</span>' +
+      '<span>' + esc(formatPrice(e.product.price * e.qty)) + '</span>' +
+    '</div>';
+  }).join('');
+
+  box.innerHTML = '' +
+    '<h2>' + esc(t('checkout.title')) + '</h2>' +
+    '<p class="sub">' + esc(t('checkout.subtitle')) + '</p>' +
+
+    '<div class="order-summary">' +
+      '<h3>' + esc(t('checkout.orderSummary')) + '</h3>' +
+      rows +
+      '<div class="order-row total">' +
+        '<span>' + esc(t('checkout.total')) + '</span>' +
+        '<span>' + esc(formatPrice(cartTotal())) + '</span>' +
+      '</div>' +
+    '</div>' +
+
+    '<form id="checkoutForm" novalidate>' +
+      '<div class="field">' +
+        '<label for="co-name">' + esc(t('checkout.name')) + '</label>' +
+        '<input id="co-name" name="name" type="text" required placeholder="' +
+          esc(t('checkout.namePh')) + '">' +
+      '</div>' +
+      '<div class="field">' +
+        '<label for="co-email">' + esc(t('checkout.email')) + '</label>' +
+        '<input id="co-email" name="email" type="email" required placeholder="' +
+          esc(t('checkout.emailPh')) + '">' +
+      '</div>' +
+      '<div class="field">' +
+        '<label for="co-phone">' + esc(t('checkout.phone')) + '</label>' +
+        '<input id="co-phone" name="phone" type="tel" placeholder="' +
+          esc(t('checkout.phonePh')) + '">' +
+      '</div>' +
+      '<div class="field">' +
+        '<label for="co-address">' + esc(t('checkout.address')) + '</label>' +
+        '<input id="co-address" name="address" type="text" required placeholder="' +
+          esc(t('checkout.addressPh')) + '">' +
+      '</div>' +
+      '<p class="error" id="checkoutError" role="alert"></p>' +
+      '<button class="btn primary block" type="submit">' +
+        esc(t('checkout.submit')) +
+      '</button>' +
+    '</form>';
+
+  document.getElementById('checkoutForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const errEl = document.getElementById('checkoutError');
+    const name = form.elements.name.value.trim();
+    const email = form.elements.email.value.trim();
+    const address = form.elements.address.value.trim();
+
+    errEl.textContent = '';
+
+    if (!name || !email || !address) {
+      errEl.textContent = t('checkout.errorRequired');
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      errEl.textContent = t('checkout.errorEmail');
+      return;
+    }
+
+    state.cart = {};
+    saveCart();
+    renderCart();
+    updateCartBadge();
+    checkoutStep = 'success';
+    renderCheckout();
   });
 }
 
-/* ---------- 切换语言 ---------- */
+/* =========================================================
+   7. 语言与主题
+   ========================================================= */
 function setLang(lang, opts) {
   opts = opts || {};
   if (!messages[lang]) lang = FALLBACK;
   currentLang = lang;
 
   document.documentElement.lang = lang;
-  try { localStorage.setItem(STORAGE_KEY, lang); } catch (e) {}
+  try { localStorage.setItem(STORAGE_LANG, lang); } catch (e) {}
 
   applyI18n();
-  renderStats();
+  renderFilters();
+  renderProducts();
+  renderCart();
+  if (document.getElementById('checkoutModal').classList.contains('open')) {
+    renderCheckout();
+  }
 
   const sel = document.getElementById('langSwitcher');
   if (sel && sel.value !== lang) sel.value = lang;
@@ -1230,7 +1135,7 @@ function setLang(lang, opts) {
   }
 
   if (opts.notify) {
-    showToast(t('toast.switched', { lang: langNames[lang] || lang }));
+    showToast(t('toast.switched', { lang: LANG_NAMES[lang] || lang }));
   }
 
   document.dispatchEvent(new CustomEvent('langchange', { detail: { lang: lang } }));
@@ -1238,7 +1143,7 @@ function setLang(lang, opts) {
 
 function detectLang() {
   let saved = null;
-  try { saved = localStorage.getItem(STORAGE_KEY); } catch (e) {}
+  try { saved = localStorage.getItem(STORAGE_LANG); } catch (e) {}
   if (saved && messages[saved]) return saved;
 
   const nav = navigator.language || FALLBACK;
@@ -1249,28 +1154,24 @@ function detectLang() {
   }) || FALLBACK;
 }
 
-/* =========================================================
-   3. 主题（浅色 / 深色）
-   ========================================================= */
 function applyTheme(theme) {
   document.documentElement.setAttribute('data-theme', theme);
   const btn = document.getElementById('themeBtn');
   if (btn) btn.textContent = theme === 'dark' ? '☀️' : '🌙';
-  try { localStorage.setItem(THEME_KEY, theme); } catch (e) {}
+  try { localStorage.setItem(STORAGE_THEME, theme); } catch (e) {}
 }
 
 function initTheme() {
   let saved = null;
-  try { saved = localStorage.getItem(THEME_KEY); } catch (e) {}
-  if (saved === 'dark' || saved === 'light') return applyTheme(saved);
-
+  try { saved = localStorage.getItem(STORAGE_THEME); } catch (e) {}
+  if (saved === 'dark' || saved === 'light') { applyTheme(saved); return; }
   const prefersDark = window.matchMedia &&
     window.matchMedia('(prefers-color-scheme: dark)').matches;
   applyTheme(prefersDark ? 'dark' : 'light');
 }
 
 /* =========================================================
-   4. 轻提示
+   8. 轻提示
    ========================================================= */
 let toastTimer = null;
 function showToast(msg) {
@@ -1283,107 +1184,87 @@ function showToast(msg) {
 }
 
 /* =========================================================
-   5. 交互组件
+   9. 抽屉与弹窗控制
    ========================================================= */
+function openCart() {
+  document.getElementById('cartDrawer').classList.add('open');
+  document.getElementById('overlay').classList.add('open');
+  document.getElementById('cartDrawer').setAttribute('aria-hidden', 'false');
+}
+function closeCart() {
+  document.getElementById('cartDrawer').classList.remove('open');
+  document.getElementById('overlay').classList.remove('open');
+  document.getElementById('cartDrawer').setAttribute('aria-hidden', 'true');
+}
 
-/* 语言下拉框 */
+/* =========================================================
+   10. 事件绑定
+   ========================================================= */
 document.getElementById('langSwitcher').addEventListener('change', function (e) {
   setLang(e.target.value, { notify: true });
 });
 
-/* 主题按钮 */
 document.getElementById('themeBtn').addEventListener('click', function () {
   const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
   applyTheme(next);
   showToast(t(next === 'dark' ? 'toast.themeDark' : 'toast.themeLight'));
 });
 
-/* 移动端菜单 */
-const menuBtn = document.getElementById('menuBtn');
-const mainNav = document.getElementById('mainNav');
-menuBtn.addEventListener('click', function () {
-  const open = mainNav.classList.toggle('open');
-  menuBtn.setAttribute('aria-expanded', String(open));
-});
-mainNav.addEventListener('click', function (e) {
-  if (e.target.tagName === 'A' && mainNav.classList.contains('open')) {
-    mainNav.classList.remove('open');
-    menuBtn.setAttribute('aria-expanded', 'false');
-  }
+document.getElementById('cartBtn').addEventListener('click', openCart);
+document.getElementById('closeCart').addEventListener('click', closeCart);
+document.getElementById('overlay').addEventListener('click', closeCart);
+document.getElementById('checkoutBtn').addEventListener('click', openCheckout);
+document.getElementById('closeCheckout').addEventListener('click', closeCheckout);
+
+document.getElementById('checkoutModal').addEventListener('click', function (e) {
+  if (e.target.id === 'checkoutModal') closeCheckout();
 });
 
-/* 回到顶部 */
-const toTop = document.getElementById('toTop');
-window.addEventListener('scroll', function () {
-  toTop.classList.toggle('show', window.scrollY > 420);
-}, { passive: true });
-toTop.addEventListener('click', function () {
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+document.addEventListener('keydown', function (e) {
+  if (e.key !== 'Escape') return;
+  if (document.getElementById('checkoutModal').classList.contains('open')) {
+    closeCheckout();
+  } else if (document.getElementById('cartDrawer').classList.contains('open')) {
+    closeCart();
+  }
 });
 
-/* 滚动入场动画 */
-(function () {
-  const els = document.querySelectorAll('.reveal');
-  if (!('IntersectionObserver' in window)) {
-    els.forEach(function (el) { el.classList.add('in'); });
-    return;
-  }
-  const io = new IntersectionObserver(function (entries) {
-    entries.forEach(function (entry) {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('in');
-        io.unobserve(entry.target);
-      }
-    });
-  }, { threshold: 0.12 });
-  els.forEach(function (el) { io.observe(el); });
-})();
+/* 商品网格里的“加入购物车” */
+document.getElementById('productGrid').addEventListener('click', function (e) {
+  const btn = e.target.closest('.add-btn');
+  if (!btn) return;
+  addToCart(btn.dataset.id);
+});
 
-/* 数字动画：进入视口时触发一次 */
-(function () {
-  const statSection = document.querySelector('.stats');
-  if (!statSection) return;
-  if (!('IntersectionObserver' in window)) { animateStats(); return; }
-  const io = new IntersectionObserver(function (entries) {
-    entries.forEach(function (entry) {
-      if (entry.isIntersecting) {
-        animateStats();
-        io.disconnect();
-      }
-    });
-  }, { threshold: 0.4 });
-  io.observe(statSection);
-})();
+/* 购物车里的数量增减与移除 */
+document.getElementById('cartBody').addEventListener('click', function (e) {
+  const btn = e.target.closest('[data-act]');
+  if (!btn) return;
+  const id = btn.dataset.id;
+  const act = btn.dataset.act;
+  if (act === 'inc') changeQty(id, 1);
+  else if (act === 'dec') changeQty(id, -1);
+  else if (act === 'remove') removeFromCart(id);
+});
 
-/* 表单校验 */
-document.getElementById('contactForm').addEventListener('submit', function (e) {
-  e.preventDefault();
-  const form = e.currentTarget;
-  const errEl = document.getElementById('formError');
-  const name = form.elements.name.value.trim();
-  const email = form.elements.email.value.trim();
-  const msg = form.elements.message.value.trim();
-
-  errEl.textContent = '';
-
-  if (!name || !email || !msg) {
-    errEl.textContent = t('contact.errorRequired');
-    return;
-  }
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    errEl.textContent = t('contact.errorEmail');
-    return;
-  }
-
-  form.reset();
-  showToast(t('contact.success'));
+/* 搜索 */
+let searchTimer = null;
+document.getElementById('searchInput').addEventListener('input', function (e) {
+  clearTimeout(searchTimer);
+  const val = e.target.value;
+  searchTimer = setTimeout(function () {
+    state.search = val;
+    renderProducts();
+  }, 160);
 });
 
 /* =========================================================
-   6. 初始化
+   11. 初始化
    ========================================================= */
 initTheme();
+loadCart();
 setLang(detectLang());
+updateCartBadge();
 </script>
 </body>
 </html>
